@@ -195,7 +195,7 @@
   <div id="stage">
     <canvas id="game" width="480" height="720" aria-label="Brick Blitz Infinity game arena. Drag anywhere, move the mouse, or use arrow keys to move the paddle. Tap or press space to launch the ball."></canvas>
     <div id="cuePill" role="status"></div>
-    <div id="fireTag" role="status">FIREBALL — any brick breaks in 1 hit</div>
+    <div id="fireTag" role="status">FIREBALL — burns 10 off the number</div>
 
     <!-- MENU -->
     <div class="overlay show" id="menuOv">
@@ -203,7 +203,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v21</div>
+        <div class="buildstamp">BUILD v22</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -304,7 +304,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v21). Canvas graphics + procedural
+   Single-file static build (BUILD v22). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -341,7 +341,7 @@ const store = {
 const MODES = [
   {id:'infinity', name:'Infinity',        color:'#37e6ff', desc:'Endless levels. A Boss Brick every 5.'},
   {id:'daily',    name:'Daily Challenge', color:'#ffd75e', desc:'One seeded gauntlet per day. 2 lives.'},
-  {id:'rising',   name:'Rising Numbers',  color:'#ff4fd8', desc:'Numbered rows descend. Hold the line. Numbers are hits left and climb +1 while a brick goes unhit — Fireball ignores the number.'},
+  {id:'rising',   name:'Rising Numbers',  color:'#ff4fd8', desc:'Numbered rows descend. Hold the line. The number is hits left and climbs +1 while a brick goes unhit — Fireball burns 10 off it.'},
   {id:'blitz',    name:'Blitz',           color:'#ff8a3d', desc:'3:00 score attack. +8s a level, −5s a ball.'},
   {id:'bossrush', name:'Boss Rush',       color:'#ff4757', desc:'Five bosses back-to-back, then meaner.'},
   {id:'zen',      name:'Zen',             color:'#2ee6a8', desc:'No lives, no fail state. Just flow.'}
@@ -421,6 +421,24 @@ function loadSavedRun(){
       balls:g.balls.map(b=>Object.assign({trail:[]}, b, {trail:[]})),
       particles:[], floaters:[], shake:0, flash:0, over:false
     });
+    /* v22: every brick carries a stable id (ball contact tracking),
+       and a numbered brick's number IS its hits left. A snapshot from
+       before v22 could show 35 over 3 real hit points; keep the real
+       remaining hits and make the number tell the truth from here on.
+       Contact state starts fresh — the run restores paused. */
+    const seenIds = new Set();
+    for(const b of restored.bricks){
+      if(!b.id || seenIds.has(b.id))
+        b.id = 'b'+(++brickSeq)+'_'+Math.floor(Math.random()*1e9).toString(36);
+      seenIds.add(b.id);
+      if(b.value>0 && b.type!=='steel'){
+        b.hp = Math.max(1, Math.floor(b.hp)||1);
+        b.value = b.hp;
+        b.maxHp = Math.max(b.maxHp||b.hp, b.hp);
+      }
+      delete b._cool;
+    }
+    for(const ball of restored.balls) ball.contacts = [];
     /* A run dealt before the column guard existed can still hold a
        steel brick stranding breakables above it — repair the field
        on the way back in. Rising fields descend as a whole and boss
@@ -1131,13 +1149,13 @@ function paddleWidth(){
   return w;
 }
 function resetBall(held){
-  G.balls = [{x:G.paddle.x, y:PADDLE_Y-14, vx:0, vy:0, r:8, held:!!held, magnet:false, trail:[]}];
+  G.balls = [{x:G.paddle.x, y:PADDLE_Y-14, vx:0, vy:0, r:8, held:!!held, magnet:false, trail:[], contacts:[]}];
 }
 function launchBall(ball){
   const sp = ballSpeed();
   const ang = -Math.PI/2 + (Math.random()*0.5-0.25);
   ball.vx = Math.cos(ang)*sp; ball.vy = Math.sin(ang)*sp;
-  ball.held=false; ball.magnet=false;
+  ball.held=false; ball.magnet=false; ball.contacts=[];
   sfx('launch');
 }
 
@@ -1146,13 +1164,20 @@ function levelRng(level){
   if(G.mode==='daily') return mulberry32(G.dailySeed + level*1013904223);
   return mulberry32((Math.random()*1e9)|0);
 }
+let brickSeq = 0;
 function makeBrick(col,row,opts){
   const o = opts||{};
+  /* v22 invariant: a brick that shows a number takes exactly that
+     many hits. The number and the hit points are one value, kept in
+     sync by damageBrick and the Rising climb — never two counters
+     that can drift apart. */
+  const startHp = o.value>0 ? o.value : (o.hp||1);
   return {
+    id:'b'+(++brickSeq)+'_'+Math.floor(Math.random()*1e9).toString(36),
     col,row,
     x:FIELD_X + col*(BRICK_W+GAP), y:FIELD_TOP + row*(BRICK_H+GAP),
     w:BRICK_W, h:BRICK_H,
-    hp:o.hp||1, maxHp:o.hp||1, type:o.type||'normal',
+    hp:startHp, maxHp:startHp, type:o.type||'normal',
     color:o.color||ROW_COLORS[row%ROW_COLORS.length],
     sway:!!o.sway, phase:Math.random()*TAU,
     value:o.value||0, climbT:Math.random()*3,
@@ -1229,9 +1254,9 @@ function guardBrickField(bricks){
     if(!lowest || lowest.type!=='steel') continue;
     const partner = column.find(b=>b.alive && b.type!=='steel');
     if(!partner) continue;
-    const bundle = {type:lowest.type, hp:lowest.hp, maxHp:lowest.maxHp, respawnsLeft:lowest.respawnsLeft};
-    lowest.type=partner.type; lowest.hp=partner.hp; lowest.maxHp=partner.maxHp; lowest.respawnsLeft=partner.respawnsLeft;
-    partner.type=bundle.type; partner.hp=bundle.hp; partner.maxHp=bundle.maxHp; partner.respawnsLeft=bundle.respawnsLeft;
+    const bundle = {type:lowest.type, hp:lowest.hp, maxHp:lowest.maxHp, value:lowest.value, respawnsLeft:lowest.respawnsLeft};
+    lowest.type=partner.type; lowest.hp=partner.hp; lowest.maxHp=partner.maxHp; lowest.value=partner.value; lowest.respawnsLeft=partner.respawnsLeft;
+    partner.type=bundle.type; partner.hp=bundle.hp; partner.maxHp=bundle.maxHp; partner.value=bundle.value; partner.respawnsLeft=bundle.respawnsLeft;
     recolor(lowest); recolor(partner);
   }
   const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
@@ -1282,7 +1307,7 @@ function guardBrickField(bricks){
     while(prev[key]!=null){
       const b=cell[key];
       if(b && b.type==='steel'){
-        b.type='normal'; b.hp=1; b.maxHp=1; b.respawnsLeft=0; recolor(b);
+        b.type='normal'; b.hp=1; b.maxHp=1; b.value=0; b.respawnsLeft=0; recolor(b);
         converted=true;
       }
       key=prev[key];
@@ -1335,20 +1360,34 @@ function setupLevel(level, first){
   checkFirstEncounters(); /* v15: explain any special brick debuting this level */
 }
 function dropInterval(){
-  return Math.max(2.1, 7.5 - (G.wave-1)*0.55 - G.rowsDropped*0.03);
+  /* v22: rows drop sooner than v21 at every wave, and keep tightening. */
+  return Math.max(1.65, 6.6 - (G.wave-1)*0.5 - G.rowsDropped*0.045);
+}
+function climbInterval(){
+  /* v22: numbers climb faster than v21's fixed 2.6s, quicker each wave. */
+  return Math.max(0.85, 2.15 - (G.wave-1)*0.16 - G.rowsDropped*0.012);
 }
 function spawnNumberRow(rowIdx){
   const rng = Math.random;
+  /* v22: the number is the hits left, so spawn numbers are honest
+     hit counts. The minimum rises every other wave (1,1,2,2,3,3…)
+     and the spread widens as waves and dropped rows pile up, so the
+     field gets meaner the longer you hold the line. Bomb and gem
+     bricks show 1: one hit sets them off, and they don't climb. */
+  const minNum = 1 + Math.floor((G.wave-1)/2);
+  const spread = 3 + G.wave + Math.floor(G.rowsDropped/4);
   for(let col=0;col<COLS;col++){
     if(rng()<0.14) continue;
     const roll = rng();
-    let type='number', hp=1;
+    let type='number';
     if(roll<0.05) type='bomb';
     else if(roll<0.10) type='gold';
-    const base = 3 + Math.floor(Math.pow(rng(),1.6) * (10 + G.wave*7 + G.rowsDropped*0.8));
-    const b = makeBrick(col,rowIdx,{type,hp:1,value:base,
+    const base = type==='number'
+      ? minNum + Math.floor(Math.pow(rng(),1.35) * spread)
+      : 1;
+    const b = makeBrick(col,rowIdx,{type,value:base,
       color:(holiday?XMAS_COLORS:ROW_COLORS)[Math.floor(rng()*ROW_COLORS.length)]});
-    b.hp = b.maxHp = clamp(1+Math.floor(base/14),1,5);
+    b.climbT = Math.random()*climbInterval();
     G.bricks.push(b);
   }
 }
@@ -1461,7 +1500,7 @@ function applyPower(type){
           if(G.balls.length>=6) break;
           const sp = Math.hypot(b.vx,b.vy)||ballSpeed();
           const ang = Math.atan2(b.vy||-1,b.vx||0)+da;
-          G.balls.push({x:b.x,y:b.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,r:8,held:false,magnet:false,trail:[]});
+          G.balls.push({x:b.x,y:b.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,r:8,held:false,magnet:false,trail:[],contacts:(b.contacts||[]).slice()});
         }
       }
       if(G.balls[0] && G.balls[0].held) launchBall(G.balls[0]);
@@ -1484,15 +1523,17 @@ function damageBrick(b, dmg, chain){
   if(!b.alive) return;
   duckMusic(false); /* v15: music dips briefly on every brick hit */
   if(b.type==='steel'){ sfx('steel'); b.hitFlash=0.12; return; }
+  const shownValue = b.value>0 ? b.value : 0;
   b.hp -= dmg; b.hitFlash=0.15;
+  if(b.value>0) b.value = Math.max(0, b.hp); /* number = hits left */
   if(b.hp>0){ sfx('crack'); return; }
   b.alive=false;
   G.bricksBroken++; G.combo++; G.bestCombo=Math.max(G.bestCombo,G.combo);
   const c = brickCenter(b);
   let base = 50 + (b.maxHp-1)*30;
   if(b.type==='gold'){ base=300; addFever(16); }
-  if(b.type==='number'||b.value>0){ base = 25 + b.value*6; }
-  if(b.type==='bomb'){ base=80; }
+  else if(b.type==='number'){ base = 25 + shownValue*6; }
+  else if(b.type==='bomb'){ base=80; }
   addScore(base,c.x,c.y);
   addFever(b.type==='gold'?0:4.5);
   burst(c.x,c.y,b.color,b.type==='gold'?22:13,210);
@@ -1645,14 +1686,18 @@ function updateRising(dt){
   G.dropTimer-=dt;
   /* Numbers climb +1 while a brick goes unhit, without a cap — only
      while the ball is live, no punishment for lining up a launch.
-     Label each tick so a climb reads as repeated +1 steps rather
-     than the number jumping on its own. */
+     The hit points climb with the number, so a brick left alone
+     really does get harder to break. Label each tick so a climb
+     reads as repeated +1 steps rather than the number jumping. */
   if(G.balls.some(b=>!b.held && !b.magnet)){
     for(const b of G.bricks){
-      if(b.alive && b.value>0){
+      if(b.alive && b.type==='number' && b.value>0){
         b.climbT-=dt;
         if(b.climbT<=0){
-          b.value++; b.climbT=2.6; b.hitFlash=Math.max(b.hitFlash,0.15);
+          b.value++; b.hp=b.value;
+          b.maxHp=Math.max(b.maxHp,b.hp);
+          b.climbT=climbInterval();
+          b.hitFlash=Math.max(b.hitFlash,0.15);
           floater(b.x+b.w/2, b.y-3, '+1', '#a3e635', true);
         }
       }
@@ -1686,6 +1731,7 @@ function updateBalls(dt){
     if(ball.held || ball.magnet){
       ball.x=G.paddle.x+(ball.magnetOffset||0);
       ball.y=PADDLE_Y-14;
+      ball.contacts=[];
       continue;
     }
     /* keep speed on the difficulty curve */
@@ -1706,6 +1752,20 @@ function updateBalls(dt){
   G.balls=G.balls.filter(b=>b.y-b.r<H+24);
   if(G.balls.length<before && G.balls.length===0) loseLife();
 }
+function ballTouchesBrick(ball,b){
+  const bx=b.x+swayOffset(b);
+  return !(ball.x+ball.r<bx || ball.x-ball.r>bx+b.w ||
+           ball.y+ball.r<b.y || ball.y-ball.r>b.y+b.h);
+}
+function pruneBallContacts(ball){
+  if(!Array.isArray(ball.contacts)) ball.contacts=[];
+  if(!ball.contacts.length) return;
+  const byId=new Map(G.bricks.map(b=>[b.id,b]));
+  ball.contacts=ball.contacts.filter(id=>{
+    const b=byId.get(id);
+    return b && b.alive && ballTouchesBrick(ball,b);
+  });
+}
 function collideBall(ball){
   const r=ball.r;
   if(ball.x<r){ ball.x=r; ball.vx=Math.abs(ball.vx); sfx('wall'); }
@@ -1722,7 +1782,7 @@ function collideBall(ball){
      Math.abs(ball.x-G.paddle.x)<=pw/2+r*0.6){
     if(G.powers.magnet>0){
       ball.magnet=true; ball.magnetOffset=clamp(ball.x-G.paddle.x,-pw/2+8,pw/2-8);
-      ball.vx=0; ball.vy=0; sfx('paddle');
+      ball.vx=0; ball.vy=0; ball.contacts=[]; sfx('paddle');
       floater(ball.x,PADDLE_Y-34,'Tap to launch','#2ee6a8');
       return;
     }
@@ -1742,7 +1802,15 @@ function collideBall(ball){
     else { ball.vy=(dy>0?Math.abs(ball.vy):-Math.abs(ball.vy)); ball.y=boss.y+(dy>0?1:-1)*(boss.h/2+r); }
     damageBoss(G.powers.fire>0?2:1);
   }
-  /* bricks */
+  /* bricks — v22 contact rule: a brick takes damage once per
+     contact. The ball must fully separate from it (a real gap, not
+     just touching the edge) before it can hit that brick again.
+     Before this, a ball embedded by a descending row or clipping a
+     corner stayed inside the brick and damaged it again every few
+     physics steps, so a high number could vanish in one pass while
+     a clean hit only took 1 off. Contacts are tracked per ball, so
+     multi-ball still hits independently. */
+  pruneBallContacts(ball);
   for(const b of G.bricks){
     if(!b.alive) continue;
     const bx=b.x+swayOffset(b);
@@ -1760,7 +1828,19 @@ function collideBall(ball){
       const sp=Math.hypot(ball.vx,ball.vy);
       if(Math.abs(ball.vy)<sp*0.24){ ball.vy=(ball.vy<0?-1:1)*sp*0.24; ball.vx=Math.sign(ball.vx||1)*Math.sqrt(sp*sp-ball.vy*ball.vy); }
     }
-    if(!b._cool || G.time-b._cool>0.09){ b._cool=G.time; damageBrick(b, fire?99:1); if(fire){ const c=brickCenter(b); burst(c.x,c.y,'#fb923c',8,160); } }
+    if(!ball.contacts.includes(b.id)){
+      ball.contacts.push(b.id);
+      /* Fireball still smashes through everywhere else, but in
+         Rising Numbers it burns 10 off the number instead of
+         ignoring it — the number stays the hits left. */
+      const risingFire = fire && G.mode==='rising' && b.value>0;
+      damageBrick(b, risingFire ? 10 : (fire ? 99 : 1));
+      if(fire){
+        const c=brickCenter(b);
+        burst(c.x,c.y,'#fb923c',8,160);
+        if(risingFire) floater(c.x,b.y-3,'\u221210','#ffb35c',true);
+      }
+    }
     if(!fire) break;
   }
   /* orbs can be swatted */
@@ -1862,9 +1942,9 @@ function summonGuards(b){
   const startCol=Math.floor(Math.random()*4);
   for(let i=0;i<4;i++){
     const col=startCol+i;
-    const val=5+G.cycle*4+Math.floor(Math.random()*8);
+    const val=clamp(1+Math.floor((5+G.cycle*4+Math.random()*8)/14),1,4);
     const br=makeBrick(col,0,{type:'number',value:val,color:'#b45cff'});
-    br.y=rowY; br.hp=br.maxHp=clamp(1+Math.floor(val/14),1,4);
+    br.y=rowY; /* hp = val via makeBrick: the number is hits left */
     G.bricks.push(br);
   }
   floater(b.x,b.y+52,'Guards raised!','#b45cff');
@@ -2095,10 +2175,6 @@ function drawBrick(b,t){
     ctx.font='900 '+(b.value>=1000?12:b.value>=100?14:16)+'px system-ui';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(fmt(b.value),x+b.w/2,y+b.h/2+1);
-    if(b.maxHp>1){
-      ctx.fillStyle='rgba(255,255,255,.85)';
-      for(let i=0;i<b.hp;i++){ ctx.beginPath(); ctx.arc(x+b.w/2+(i-(b.hp-1)/2)*8,y+b.h-3.4,1.7,0,TAU); ctx.fill(); }
-    }
   }
   if(holiday){
     ctx.fillStyle='rgba(255,255,255,.95)';
@@ -2767,9 +2843,8 @@ function frame(ts){
   if(ts-lastRunSave>1000){ lastRunSave=ts; saveSavedRun(); }
   if(screen==='playing') update(dt);
   else if(banner){ banner.t+=dt; if(banner.t>1.9) banner=null; }
-  /* In Rising Numbers the number is hits left — except while Fireball
-     burns, when any brick breaks in one hit however big its number
-     is. Say so while it lasts. */
+  /* In Rising Numbers the number is hits left, and Fireball burns
+     10 off it instead of smashing through. Say so while it lasts. */
   $('fireTag').classList.toggle('show',
     !!(G && screen==='playing' && G.mode==='rising' && G.powers.fire>0));
   draw(ts/1000);
