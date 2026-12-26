@@ -203,7 +203,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v24</div>
+        <div class="buildstamp">BUILD v25</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -304,7 +304,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v24). Canvas graphics + procedural
+   Single-file static build (BUILD v25). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -638,7 +638,7 @@ let loopGain=null, echoDelay=null;
 const bus = {lead:null,pad:null,bass:null,drums:null,arp:null};
 const Music = {
   context:'menu', queue:[LAUNCH], idx:0, track:null, step:0, loops:0,
-  nextTime:0, timer:null, intensity:3,
+  nextTime:0, timer:null, intensity:3, echoStepDur:0, /* v24: echo retune guard */
   buildQueue(){
     if(this.context==='menu') this.queue=[LAUNCH];
     else if(this.context==='zen') this.queue=ZEN_TRACKS.slice();
@@ -720,7 +720,8 @@ function initAudio(){
 }
 /* v21 audio engine: layered voices through per-layer buses, a fuller
    bass and drum kit, tempo-synced dotted-eighth echo, generated stereo
-   reverb, gentle bus compression, and subtle human timing/dynamics.
+   reverb, gentle bus compression, and (v24) one grid-locked swing
+   shared by every layer — timing is locked, only velocity breathes.
    The written tracks (notes, rhythms, tempos) are untouched — this is
    a bigger instrument playing the same 37 tunes. */
 function buildMusicGraph(){
@@ -795,7 +796,7 @@ function buildMusicGraph(){
   bus.pad   = makeBus(0.92,0.04,0.42);
   bus.bass  = makeBus(1,0.012,0.035);
   bus.drums = makeBus(0.97,0.025,0.13);
-  bus.arp   = makeBus(0.92,0.34,0.20);
+  bus.arp   = makeBus(0.92,0.22,0.20); /* v24: less echo wash on the arp */
 }
 const midiHz = m => 440*Math.pow(2,(m-69)/12);
 function tone(dest, freq, at, dur, type, vol, slideTo, sustain){
@@ -889,12 +890,10 @@ function musicNoise(dest, at, dur, vol, filterType, filterFreq, opts){
   connectPanned(gain, dest, o.pan);
   src.start(at, Math.random()*0.7); src.stop(at+dur+0.03);
 }
-/* Deterministic human feel: tiny timing/velocity variations from the
-   step number, so a loop grooves the same way every pass. */
-function grooveJitter(step, layer){
-  const x = Math.sin((step+1)*127.1 + layer*311.7)*43758.5453;
-  return (x-Math.floor(x)-0.5)*0.007; /* ±3.5ms */
-}
+/* Deterministic velocity variation from the step number, so a loop
+   grooves the same way every pass. Timing itself is grid-locked
+   (v24 sync fix): every layer shares one swing offset, with no
+   per-layer jitter, so lead, bass, drums, arp and bells hit together. */
 function grooveVelocity(step, layer){
   const x = Math.sin((step+1)*269.5 + layer*183.3)*28001.8384;
   return 0.95 + (x-Math.floor(x))*0.1; /* 0.95-1.05 */
@@ -954,16 +953,31 @@ function scheduleMusic(){
     const s = Music.step, at = Music.nextTime;
     const inten = Music.intensity;
     const bar = Math.floor(s/16), inBar = s%16;
-    /* Echo locked to tempo: a dotted eighth = three sixteenths. */
-    if(echoDelay) echoDelay.delayTime.setTargetAtTime(stepDur*3, at, 0.03);
-    /* Human timing: offbeat eighths lean back (swing), each layer gets
-       a few ms of character, downbeats stay anchored. Zen leans
-       furthest; boss tracks stay tight. */
-    const swing = (t.soft ? 0.075 : t.cat==='Boss' ? 0.035 : 0.055) * stepDur * 2;
+    /* Echo locked to tempo: a dotted eighth = three sixteenths.
+       Retuned only when the step length actually changes (v24),
+       so the delay never wobbles mid-track. */
+    if(echoDelay && Math.abs(Music.echoStepDur-stepDur)>0.0005){
+      Music.echoStepDur = stepDur;
+      echoDelay.delayTime.setTargetAtTime(stepDur*3, at, 0.03);
+    }
+    /* One shared grid (v24 sync fix): offbeat eighths lean back by a
+       single swing offset that EVERY layer uses identically, and the
+       sixteenth midpoint sits exactly halfway to the next swung step.
+       Before, each layer swung by a different fraction with its own
+       jitter, so instruments flammed against each other and the arp
+       galloped. Zen leans furthest; boss tracks stay tightest. */
+    const swing = (t.soft ? 0.06 : t.cat==='Boss' ? 0.025 : 0.04) * stepDur * 2;
     const offbeat = inBar%4===2;
-    const leadAt = at + (offbeat?swing:0) + grooveJitter(s,1);
-    const bassAt = at + (offbeat?swing*0.55:0) + grooveJitter(s,2)*0.6;
-    const drumAt = at + (offbeat?swing*0.8:0);
+    const stepAt = at + (offbeat?swing:0);
+    /* Sixteenth midpoint: for an even step, halfway to the next eighth
+       boundary; an odd step IS the midpoint, half a swing past the
+       unswung grid. Used by offbeat hats and tom fills. */
+    const midAt = s%2===0
+      ? (stepAt + at + stepDur*2 + (inBar%4===0?swing:0))/2
+      : at + swing/2;
+    const leadAt = stepAt;
+    const bassAt = stepAt;
+    const drumAt = stepAt;
     /* Lead: written notes/rhythms exactly as composed, layered voice.
        Square and triangle stay level-matched. */
     if(pat.lead[s]){
@@ -988,7 +1002,7 @@ function scheduleMusic(){
         for(const detune of [-6,6]){
           musicNote(bus.pad, midiHz(rootMidi+toneOff), at, stepDur*16.8, 'triangle',
             t.soft?0.006:0.0075,
-            {sustain:true, sustainLevel:0.78, attack:0.22, release:0.35,
+            {sustain:true, sustainLevel:0.78, attack:0.06, release:0.35,
              pan:pan+(detune<0?-0.06:0.06), detune, filterFreq:2400});
         }
       });
@@ -1000,7 +1014,7 @@ function scheduleMusic(){
     }
     /* Arpeggio: two-oscillator pluck, alternating pan. */
     if(inten>=3 && pat.arp[s] && s%2===0){
-      const arpAt = at + (offbeat?swing*0.7:0) + grooveJitter(s,7)*0.7;
+      const arpAt = stepAt;
       const vol = 0.02 * grooveVelocity(s,7);
       const pan = (s/2)%2===0 ? -0.26 : 0.26;
       musicNote(bus.arp, midiHz(pat.arp[s]), arpAt, stepDur*1.6, 'square', vol,
@@ -1013,30 +1027,30 @@ function scheduleMusic(){
        full intensity. */
     if(!t.soft && inten>=2){
       if(inBar===0 || inBar===8 || (inten>=4 && inBar===14)){
-        musicKick(drumAt + grooveJitter(s,3)*0.4,
+        musicKick(drumAt,
           (inBar===14?0.082:0.1) * grooveVelocity(s,3));
       }
       if(inBar===4 || inBar===12){
-        musicSnare(drumAt + 0.003 + grooveJitter(s,4), 0.052*grooveVelocity(s,4));
+        musicSnare(drumAt, 0.052*grooveVelocity(s,4));
       }
-      if(inten>=4 && inBar===10) musicSnare(drumAt + grooveJitter(s,4), 0.017);
+      if(inten>=4 && inBar===10) musicSnare(drumAt, 0.017);
       if(s%2===0){
         const hatPan = inBar%4===0 ? -0.18 : 0.18;
-        musicHat(drumAt + grooveJitter(s,5),
+        musicHat(drumAt,
           (inBar%4===0?0.017:0.027)*grooveVelocity(s,5),
           inten>=4 && inBar===14, hatPan);
       }
       if(inten>=4){
-        if(s%2===1) musicHat(at + swing*0.35 + grooveJitter(s+40,5), 0.013*grooveVelocity(s+40,5), false, inBar%4<2?0.18:-0.18);
+        if(s%2===1) musicHat(midAt, 0.013*grooveVelocity(s+40,5), false, inBar%4<2?0.18:-0.18);
         if(inBar===0 && bar%4===0) musicNoise(bus.drums, at, 0.55, 0.011, 'highpass', 6000, {pan:0.1, attack:0.004});
-        if(bar%4===3 && inBar===13) musicTom(drumAt, 196, 0.034, -0.22);
-        if(bar%4===3 && inBar===15) musicTom(drumAt, 147, 0.038, 0.22);
+        if(bar%4===3 && inBar===13) musicTom(midAt, 196, 0.034, -0.22);
+        if(bar%4===3 && inBar===15) musicTom(midAt, 147, 0.038, 0.22);
       }
     }
     /* Sleigh bells on Christmas tracks at every intensity: three
        partials and a breath of noise, alternating sides. */
     if(t.cat==='Christmas' && s%4===2){
-      const bellAt = at + swing + grooveJitter(s,6);
+      const bellAt = stepAt;
       const pan = (bar + inBar/2)%4<2 ? -0.3 : 0.3;
       musicNote(bus.drums, 5200, bellAt, 0.09, 'sine', 0.01, {pan});
       musicNote(bus.drums, 6900, bellAt, 0.07, 'sine', 0.007, {pan:-pan});
