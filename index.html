@@ -55,10 +55,11 @@
   body.xmas .overlay{background:rgba(3,18,11,.9)}
   .overlay.show{display:block}
   .wrap{max-width:520px;margin:0 auto}
-  #lights{display:none;height:34px;position:relative;margin:-4px -6px 2px}
+  #lights{display:none;height:52px;position:relative;margin:-4px -6px 2px}
   body.xmas #lights{display:block}
   #lights .bulb{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,0);animation:tw 1.6s ease-in-out infinite alternate}
   #lights .wire{position:absolute;left:0;right:0;top:0;height:22px;border-bottom:2px solid rgba(20,80,45,.9);border-radius:0 0 50% 50%/0 0 100% 100%}
+  #lights .wire2{top:17px;opacity:.85}
   @keyframes tw{from{opacity:.45;filter:brightness(.8)}to{opacity:1;filter:brightness(1.5)}}
   @media (prefers-reduced-motion:reduce){#lights .bulb{animation:none}}
   h1.title{
@@ -69,6 +70,20 @@
   }
   body.xmas h1.title{background:linear-gradient(92deg,#2ee66b,#ffe9a8 48%,#ff4757);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(46,204,113,.4))}
   .studio{text-align:center;color:#93a7e8;font-size:12px;letter-spacing:.32em;text-transform:uppercase;margin:8px 0 14px}
+  .buildstamp{text-align:center;color:#aebfff;font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:.18em;margin:-8px 0 14px}
+  body.xmas .buildstamp{color:#b7e6c8}
+  /* ---------- Resume-after-reload panel (v21) ---------- */
+  #resumePanel{display:none;max-width:340px;margin:0 auto 14px;text-align:center;background:rgba(255,183,71,.10);border:1px solid rgba(255,215,94,.6);border-radius:16px;padding:12px 14px;box-shadow:0 0 20px rgba(251,191,36,.25)}
+  #resumePanel.show{display:block}
+  #resumePanel .rk{font-size:10px;font-weight:900;letter-spacing:.22em;color:#ffd75e}
+  #resumePanel .rt{font-size:14px;font-weight:700;color:#fff3c4;margin-top:4px}
+  #resumePanel .rs{font-size:11px;color:rgba(255,243,196,.8);margin-top:2px}
+  #resumeRunBtn{display:block;width:100%;margin-top:10px;padding:11px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:900;letter-spacing:.04em;color:#3a2a00;background:linear-gradient(92deg,#ffd75e,#ff8a3d);box-shadow:0 0 18px rgba(251,191,36,.45)}
+  #resumeRunBtn:active{transform:scale(.98)}
+  #discardRunBtn{appearance:none;border:0;background:none;cursor:pointer;font-family:inherit;margin-top:6px;padding:4px 12px;font-size:12px;font-weight:600;color:rgba(255,243,196,.85);text-decoration:underline;text-underline-offset:2px}
+  /* ---------- Fireball tag (v21) ---------- */
+  #fireTag{position:absolute;left:50%;bottom:14.5%;transform:translate(-50%,8px);z-index:6;max-width:92%;padding:7px 14px;border-radius:999px;text-align:center;background:rgba(10,14,34,.94);border:1.5px solid #ff8a3d;color:#ffb35c;font-size:13px;font-weight:700;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;box-shadow:0 8px 26px rgba(0,0,0,.55);white-space:nowrap}
+  #fireTag.show{opacity:1;transform:translate(-50%,0)}
   body.xmas .studio{color:#a8dcbc}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .mode{
@@ -169,24 +184,33 @@
     <button class="iconbtn" id="pauseBtn" aria-label="Pause">❚❚</button>
   </div>
 
-  <div id="legend" aria-label="Brick legend: red bomb bricks chain-explode, gold gem bricks are worth 100, teal regen bricks grow back, numbered bricks take that many hits, steel bricks are unbreakable">
+  <div id="legend" aria-label="Brick legend: red bomb bricks chain-explode, gold gem bricks are worth 300, teal regen bricks grow back, numbered bricks take that many hits, steel bricks are unbreakable">
     <span class="lg"><i class="lg-bomb">●</i> Bomb explodes</span>
-    <span class="lg"><i class="lg-gem">◆</i> Gem +100</span>
+    <span class="lg"><i class="lg-gem">◆</i> Gem +300</span>
     <span class="lg"><i class="lg-regen">↻</i> Regen returns</span>
     <span class="lg"><i class="lg-num">3</i> Number = hits</span>
     <span class="lg"><i class="lg-steel">✕</i> Steel solid</span>
   </div>
 
   <div id="stage">
-    <canvas id="game" width="480" height="720"></canvas>
+    <canvas id="game" width="480" height="720" aria-label="Brick Blitz Infinity game arena. Drag anywhere, move the mouse, or use arrow keys to move the paddle. Tap or press space to launch the ball."></canvas>
     <div id="cuePill" role="status"></div>
+    <div id="fireTag" role="status">FIREBALL — any brick breaks in 1 hit</div>
 
     <!-- MENU -->
     <div class="overlay show" id="menuOv">
       <div class="wrap">
-        <div id="lights" aria-hidden="true"><div class="wire"></div></div>
+        <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
+        <div class="buildstamp">BUILD v21</div>
+        <div id="resumePanel">
+          <div class="rk">RUN IN PROGRESS</div>
+          <div class="rt" id="resumeText"></div>
+          <div class="rs" id="resumeSaved"></div>
+          <button id="resumeRunBtn">RESUME RUN</button>
+          <button id="discardRunBtn" aria-label="Discard saved run">Discard run</button>
+        </div>
         <div class="modes" id="modeGrid"></div>
         <button id="playBtn">▶&nbsp; PLAY</button>
         <div class="toggles">
@@ -217,7 +241,7 @@
 
         <div class="panel">
           <h2>How to play</h2>
-          <p>Drag to move the paddle (or use ← → / A D). Tap or press Space to launch the ball. Catch falling capsules for power-ups — dodge the red ones. Fill the fever meter to double your points, and keep breaking bricks to build your combo.</p>
+          <p>Drag anywhere to move the paddle — your finger doesn't need to be on it — or use ← → / A D. Tap or press Space to launch the ball. Catch falling capsules for power-ups — dodge the red ones. Fill the fever meter to double your points, and keep breaking bricks to build your combo.</p>
           <p>Press <b>T</b> or the ⏭ button to skip to the next track. <b>P</b> pauses.</p>
         </div>
         <div class="hint">Best scores and your top 5 in each mode are saved on this device.</div>
@@ -280,7 +304,8 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build. Canvas graphics + procedural Web Audio.
+   Single-file static build (BUILD v21). Canvas graphics + procedural
+   Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -316,7 +341,7 @@ const store = {
 const MODES = [
   {id:'infinity', name:'Infinity',        color:'#37e6ff', desc:'Endless levels. A Boss Brick every 5.'},
   {id:'daily',    name:'Daily Challenge', color:'#ffd75e', desc:'One seeded gauntlet per day. 2 lives.'},
-  {id:'rising',   name:'Rising Numbers',  color:'#ff4fd8', desc:'Numbered rows descend. Hold the line.'},
+  {id:'rising',   name:'Rising Numbers',  color:'#ff4fd8', desc:'Numbered rows descend. Hold the line. Numbers are hits left and climb +1 while a brick goes unhit — Fireball ignores the number.'},
   {id:'blitz',    name:'Blitz',           color:'#ff8a3d', desc:'3:00 score attack. +8s a level, −5s a ball.'},
   {id:'bossrush', name:'Boss Rush',       color:'#ff4757', desc:'Five bosses back-to-back, then meaner.'},
   {id:'zen',      name:'Zen',             color:'#2ee6a8', desc:'No lives, no fail state. Just flow.'}
@@ -332,6 +357,115 @@ function saveScore(id, score, detail){
   list.sort((a,b)=>b.score-a.score);
   store.set('bbi_top5_'+id, list.slice(0,5));
   return score > prevBest && prevBest > 0;
+}
+
+/* ---------------- resume-after-reload ---------------- */
+/* The live run is snapshotted to localStorage as you play, so a reload
+   mid-game (an update landing, the tab being swiped away) doesn't wipe
+   it — the launch screen offers to pick it back up, restored paused.
+   The snapshot clears when the run ends, is abandoned to the menu, or
+   a new game starts. Scores stay device-only, as everywhere here. */
+const RESUME_KEY = 'bbi_resume_v1';
+const INFINITY_SENTINEL = '__brick-blitz-infinity__';
+let resumeOffer = null;
+let lastRunSave = 0;
+function saveSavedRun(){
+  if(!G || G.over || (screen!=='playing' && screen!=='paused')) return;
+  /* Only runs worth resuming: some progress on the board. */
+  if(G.score<=0 && G.level<=1 && G.bricksBroken<=0 && G.time<10) return;
+  try{
+    const snapshot = {
+      version:1, savedAt:Date.now(), savedDate:localDateStr(),
+      game:Object.assign({}, G, {
+        particles:[], floaters:[],
+        balls:G.balls.map(b=>Object.assign({},b,{trail:[]}))
+      })
+    };
+    /* Steel bricks carry hp=Infinity, which JSON would turn into
+       null — encode it explicitly. */
+    localStorage.setItem(RESUME_KEY, JSON.stringify(snapshot,
+      (k,v)=> v===Infinity ? INFINITY_SENTINEL : v));
+  }catch(e){ /* storage unavailable — resume just won't be offered */ }
+}
+function clearSavedRun(){
+  try{ localStorage.removeItem(RESUME_KEY); }catch(e){}
+}
+function loadSavedRun(){
+  try{
+    const raw = localStorage.getItem(RESUME_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw,
+      (k,v)=> v===INFINITY_SENTINEL ? Infinity : v);
+    const g = parsed && parsed.game;
+    if(!parsed || parsed.version!==1 || !g || !modeById(g.mode)) return null;
+    if(!Array.isArray(g.bricks) || !Array.isArray(g.balls) || !g.balls.length) return null;
+    if(![g.score,g.level,g.lives].every(n=>typeof n==='number' && isFinite(n))) return null;
+    /* Yesterday's Daily gauntlet is over — don't resurrect it. */
+    if(g.mode==='daily' && parsed.savedDate!==localDateStr()){ clearSavedRun(); return null; }
+    /* Merge over fresh defaults so a field an older snapshot lacks
+       still has a sane value. Restore paused, so the ball isn't
+       mid-flight before the player is ready. */
+    const base = {
+      mode:g.mode, score:0, lives:3, level:1, wave:1, cycle:1, bossIdx:0,
+      time:0, levelTime:0, blitzTime:180, combo:0, bestCombo:0,
+      fever:0, feverTime:0, bricks:[], balls:[], capsules:[], orbs:[], bolts:[],
+      particles:[], floaters:[], boss:null, shake:0, flash:0,
+      paddle:{x:W/2,w:92,stun:0,shrink:0},
+      powers:{wide:0,fire:0,laser:0,slow:0,magnet:0,shield:0},
+      laserCd:0, dropTimer:0, rowsDropped:0, dailySeed:hashStr(localDateStr()),
+      over:false, startedAt:Date.now(), ballsLost:0, bricksBroken:0, pending:null
+    };
+    const restored = Object.assign(base, g, {
+      paddle:Object.assign({}, base.paddle, g.paddle),
+      powers:Object.assign({}, base.powers, g.powers),
+      balls:g.balls.map(b=>Object.assign({trail:[]}, b, {trail:[]})),
+      particles:[], floaters:[], shake:0, flash:0, over:false
+    });
+    /* A run dealt before the column guard existed can still hold a
+       steel brick stranding breakables above it — repair the field
+       on the way back in. Rising fields descend as a whole and boss
+       levels clear on the boss, so neither needs it. */
+    if(!restored.boss && restored.mode!=='rising') guardBrickField(restored.bricks);
+    return {version:1, savedAt:parsed.savedAt, game:restored};
+  }catch(e){ return null; }
+}
+function refreshResumePanel(){
+  const panel = $('resumePanel');
+  if(!panel) return;
+  if(!resumeOffer){ panel.classList.remove('show'); return; }
+  const g = resumeOffer.game;
+  const stage = g.mode==='rising' ? 'Wave '+g.wave
+    : g.mode==='bossrush' ? 'Boss '+(g.bossIdx+1)+'/5 · Cycle '+g.cycle
+    : 'Level '+g.level;
+  $('resumeText').textContent = modeById(g.mode).name+' · Score '+fmt(g.score)+' · '+stage+
+    (g.mode==='zen' ? '' : ' · '+g.lives+(g.lives===1?' life':' lives'));
+  $('resumeSaved').textContent = 'Saved '+
+    new Date(resumeOffer.savedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+
+    ' — pick up right where you left off.';
+  panel.classList.add('show');
+}
+function resumeRun(){
+  if(!resumeOffer) return;
+  initAudio();
+  G = resumeOffer.game;
+  selectedMode = G.mode;
+  resumeOffer = null;
+  screen = 'paused'; /* restored paused; tap Resume when ready */
+  banner = null; touchDrag = null; pointerDown = null;
+  Music.intensity = G.mode==='zen' ? 1 : clamp(1+Math.floor(G.level/2),1,5);
+  Music.setContext(G.mode==='zen' ? 'zen' : (G.boss ? 'boss' : 'game'));
+  $('pauseSub').textContent = modeById(G.mode).name+' · Score '+fmt(G.score)+
+    (G.mode==='zen'?' · Level '+G.level:'');
+  $('finishBtn').style.display = G.mode==='zen'?'':'none';
+  showOverlay('pauseOv');
+  updateHUD();
+  refreshMenu();
+  saveSavedRun(); /* keep the snapshot current from here */
+}
+function discardResume(){
+  clearSavedRun();
+  resumeOffer = null;
+  refreshResumePanel();
 }
 
 /* ---------------- settings ---------------- */
@@ -352,13 +486,14 @@ function applyMusicGain(){ if(musicGain && AC) musicGain.gain.setTargetAtTime(mu
 /* v15: duck the music briefly on every brick hit so the effects cut through;
    deeper on a bomb. */
 function duckMusic(deep){
-  if(!AC || !musicGain || musicMuted) return;
-  const base = musicBaseGain(); if(base<=0) return;
+  /* v21: duck the loop bus, not the master — the reverb/echo tails keep
+     ringing through the dip and the player's volume stays untouched. */
+  if(!AC || !loopGain || musicMuted) return;
   const now = AC.currentTime;
-  musicGain.gain.cancelScheduledValues(now);
-  musicGain.gain.setValueAtTime(musicGain.gain.value, now);
-  musicGain.gain.linearRampToValueAtTime(base*(deep?0.22:0.45), now+0.03);
-  musicGain.gain.linearRampToValueAtTime(base, now+0.28);
+  loopGain.gain.cancelScheduledValues(now);
+  loopGain.gain.setValueAtTime(loopGain.gain.value, now);
+  loopGain.gain.linearRampToValueAtTime(deep?0.22:0.45, now+0.03);
+  loopGain.gain.linearRampToValueAtTime(1, now+0.28);
 }
 function persistHoliday(){ store.set('bbi_holiday',{on:holiday, month:nowDate.getFullYear()*12+nowDate.getMonth()}); }
 
@@ -478,6 +613,11 @@ function buildPattern(t){
 
 /* ---------------- audio engine ---------------- */
 let AC=null, musicGain=null, sfxGain=null, noiseBuf=null;
+/* v21 engine graph: musicGain is the master (player volume/mute);
+   loopGain is what ducking pulls down; each layer has its own bus with
+   tuned echo/reverb sends. */
+let loopGain=null, echoDelay=null;
+const bus = {lead:null,pad:null,bass:null,drums:null,arp:null};
 const Music = {
   context:'menu', queue:[LAUNCH], idx:0, track:null, step:0, loops:0,
   nextTime:0, timer:null, intensity:3,
@@ -543,15 +683,101 @@ function initAudio(){
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if(!Ctx) return;
   AC = new Ctx();
-  musicGain = AC.createGain(); musicGain.gain.value = musicBaseGain(); musicGain.connect(AC.destination);
+  buildMusicGraph();
   sfxGain = AC.createGain(); sfxGain.gain.value = sfxMuted?0:0.55; sfxGain.connect(AC.destination);
-  noiseBuf = AC.createBuffer(1, AC.sampleRate*0.5, AC.sampleRate);
+  /* Slightly pinkened noise: less hissy than white, so snares and hats
+     sit warmer in the mix. */
+  noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
   const d = noiseBuf.getChannelData(0);
-  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  let lastNoise = 0;
+  for(let i=0;i<d.length;i++){
+    const white = Math.random()*2-1;
+    lastNoise = lastNoise*0.32 + white*0.68;
+    d[i] = lastNoise*1.35;
+  }
   Music.buildQueue();
   Music.startTrack(Music.queue[Music.idx]||LAUNCH);
   Music.nextTime = AC.currentTime+0.08;
   Music.timer = setInterval(scheduleMusic, 25);
+}
+/* v21 audio engine: layered voices through per-layer buses, a fuller
+   bass and drum kit, tempo-synced dotted-eighth echo, generated stereo
+   reverb, gentle bus compression, and subtle human timing/dynamics.
+   The written tracks (notes, rhythms, tempos) are untouched — this is
+   a bigger instrument playing the same 37 tunes. */
+function buildMusicGraph(){
+  musicGain = AC.createGain(); musicGain.gain.value = musicBaseGain();
+  loopGain = AC.createGain(); loopGain.connect(musicGain);
+  /* Warmth + glue: low shelf for body, softened top, then compression
+     so kick, bass and lead peaks feel like one band. */
+  const lowShelf = AC.createBiquadFilter();
+  lowShelf.type='lowshelf'; lowShelf.frequency.value=170; lowShelf.gain.value=2.1;
+  const highShelf = AC.createBiquadFilter();
+  highShelf.type='highshelf'; highShelf.frequency.value=6800; highShelf.gain.value=-1.4;
+  const ceiling = AC.createBiquadFilter();
+  ceiling.type='lowpass'; ceiling.frequency.value=8600; ceiling.Q.value=0.35;
+  const compressor = AC.createDynamicsCompressor();
+  compressor.threshold.value=-19; compressor.knee.value=18; compressor.ratio.value=3;
+  compressor.attack.value=0.003; compressor.release.value=0.18;
+  const makeup = AC.createGain(); makeup.gain.value=1.1;
+  musicGain.connect(lowShelf); lowShelf.connect(highShelf); highShelf.connect(ceiling);
+  ceiling.connect(compressor); compressor.connect(makeup); makeup.connect(AC.destination);
+  /* Generated stereo room: ~2s decaying impulse, smoothed so the tail
+     is warm; pre-delay keeps the dry attack clear; the return is
+     band-limited so the wash never muddies the bass. Returns feed the
+     master, so ducking the loop lets the tails ring through. */
+  const reverbIn = AC.createGain();
+  const preDelay = AC.createDelay(0.1); preDelay.delayTime.value=0.016;
+  const convolver = AC.createConvolver();
+  const impulseLength = Math.floor(AC.sampleRate*2.05);
+  const impulse = AC.createBuffer(2, impulseLength, AC.sampleRate);
+  for(let channel=0;channel<2;channel++){
+    const data = impulse.getChannelData(channel);
+    let smoothed = 0;
+    for(let i=0;i<impulseLength;i++){
+      const t = i/impulseLength;
+      smoothed = smoothed*0.38 + (Math.random()*2-1)*0.62;
+      data[i] = smoothed * Math.pow(1-t,2.55) * 0.62;
+    }
+  }
+  convolver.buffer = impulse;
+  const reverbHighpass = AC.createBiquadFilter();
+  reverbHighpass.type='highpass'; reverbHighpass.frequency.value=175;
+  const reverbLowpass = AC.createBiquadFilter();
+  reverbLowpass.type='lowpass'; reverbLowpass.frequency.value=3900;
+  const reverbReturn = AC.createGain(); reverbReturn.gain.value=0.6;
+  reverbIn.connect(preDelay); preDelay.connect(convolver); convolver.connect(reverbHighpass);
+  reverbHighpass.connect(reverbLowpass); reverbLowpass.connect(reverbReturn);
+  reverbReturn.connect(musicGain);
+  /* Tempo-synced dotted-eighth echo, retuned per track as steps
+     schedule; repeats darken through the feedback lowpass, and a
+     little echo feeds the room so both effects sound like one space. */
+  echoDelay = AC.createDelay(1); echoDelay.delayTime.value=0.32;
+  const echoFeedbackFilter = AC.createBiquadFilter();
+  echoFeedbackFilter.type='lowpass'; echoFeedbackFilter.frequency.value=2550;
+  const echoFeedback = AC.createGain(); echoFeedback.gain.value=0.33;
+  echoDelay.connect(echoFeedbackFilter); echoFeedbackFilter.connect(echoFeedback);
+  echoFeedback.connect(echoDelay);
+  const echoReturnFilter = AC.createBiquadFilter();
+  echoReturnFilter.type='lowpass'; echoReturnFilter.frequency.value=3400;
+  const echoReturn = AC.createGain(); echoReturn.gain.value=0.52;
+  echoDelay.connect(echoReturnFilter); echoReturnFilter.connect(echoReturn);
+  echoReturn.connect(musicGain);
+  const echoToReverb = AC.createGain(); echoToReverb.gain.value=0.16;
+  echoDelay.connect(echoToReverb); echoToReverb.connect(reverbIn);
+  const makeBus = (dry,echo,reverb)=>{
+    const b = AC.createGain();
+    const dryGain = AC.createGain(); dryGain.gain.value=dry;
+    b.connect(dryGain); dryGain.connect(loopGain);
+    if(echo>0){ const send=AC.createGain(); send.gain.value=echo; b.connect(send); send.connect(echoDelay); }
+    if(reverb>0){ const send=AC.createGain(); send.gain.value=reverb; b.connect(send); send.connect(reverbIn); }
+    return b;
+  };
+  bus.lead  = makeBus(0.97,0.20,0.24);
+  bus.pad   = makeBus(0.92,0.04,0.42);
+  bus.bass  = makeBus(1,0.012,0.035);
+  bus.drums = makeBus(0.97,0.025,0.13);
+  bus.arp   = makeBus(0.92,0.34,0.20);
 }
 const midiHz = m => 440*Math.pow(2,(m-69)/12);
 function tone(dest, freq, at, dur, type, vol, slideTo, sustain){
@@ -584,37 +810,222 @@ function noiseHit(dest, at, dur, vol, filterFreq, type){
   src.connect(f); f.connect(g); g.connect(dest);
   src.start(at); src.stop(at+dur+0.05);
 }
+function connectPanned(source, dest, pan){
+  if(pan && AC.createStereoPanner){
+    const panner = AC.createStereoPanner();
+    panner.pan.value = clamp(pan,-1,1);
+    source.connect(panner); panner.connect(dest);
+  } else source.connect(dest);
+}
+function musicNote(dest, freq, at, dur, type, vol, opts){
+  const o = opts||{};
+  const osc = AC.createOscillator(), gain = AC.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq,at);
+  if(o.detune) osc.detune.setValueAtTime(o.detune,at);
+  if(o.slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30,o.slideTo), at+dur);
+  const attack = Math.min(o.attack!=null?o.attack:0.008, Math.max(0.002,dur*0.45));
+  gain.gain.setValueAtTime(0,at);
+  gain.gain.linearRampToValueAtTime(vol, at+attack);
+  if(o.sustain && dur > attack+0.05){
+    /* Held envelope: settle and ring the full written length. */
+    const held = vol*(o.sustainLevel!=null?o.sustainLevel:0.55);
+    const release = Math.min(o.release!=null?o.release:0.035, dur*0.45);
+    const releaseAt = Math.max(at+attack, at+dur-release);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001,held), Math.min(at+attack+0.09,releaseAt));
+    gain.gain.setValueAtTime(held, releaseAt);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+  } else {
+    gain.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+  }
+  let head = osc;
+  if(o.filterFreq){
+    const filter = AC.createBiquadFilter();
+    filter.type='lowpass'; filter.frequency.setValueAtTime(o.filterFreq,at); filter.Q.value=0.5;
+    if(o.filterEnd) filter.frequency.exponentialRampToValueAtTime(Math.max(80,o.filterEnd), at+Math.min(dur,0.32));
+    osc.connect(filter); head = filter;
+  }
+  head.connect(gain);
+  connectPanned(gain, dest, o.pan);
+  if(o.vibrato && dur>0.26){
+    /* Gentle vibrato blooming after the attack; pitch centre unmoved. */
+    const lfo = AC.createOscillator(), depth = AC.createGain();
+    lfo.type='sine'; lfo.frequency.value=5.3;
+    depth.gain.setValueAtTime(0,at);
+    depth.gain.linearRampToValueAtTime(5.5, at+Math.min(0.42,dur*0.75));
+    lfo.connect(depth); depth.connect(osc.detune);
+    lfo.start(at); lfo.stop(at+dur+0.03);
+  }
+  osc.start(at); osc.stop(at+dur+0.03);
+}
+function musicNoise(dest, at, dur, vol, filterType, filterFreq, opts){
+  const o = opts||{};
+  const src = AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  const filter = AC.createBiquadFilter();
+  filter.type=filterType; filter.frequency.value=filterFreq; filter.Q.value=o.q!=null?o.q:0.7;
+  const gain = AC.createGain();
+  const attack = Math.min(o.attack!=null?o.attack:0.0015, dur*0.4);
+  gain.gain.setValueAtTime(0,at);
+  gain.gain.linearRampToValueAtTime(vol, at+attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+  src.connect(filter); filter.connect(gain);
+  connectPanned(gain, dest, o.pan);
+  src.start(at, Math.random()*0.7); src.stop(at+dur+0.03);
+}
+/* Deterministic human feel: tiny timing/velocity variations from the
+   step number, so a loop grooves the same way every pass. */
+function grooveJitter(step, layer){
+  const x = Math.sin((step+1)*127.1 + layer*311.7)*43758.5453;
+  return (x-Math.floor(x)-0.5)*0.007; /* ±3.5ms */
+}
+function grooveVelocity(step, layer){
+  const x = Math.sin((step+1)*269.5 + layer*183.3)*28001.8384;
+  return 0.95 + (x-Math.floor(x))*0.1; /* 0.95-1.05 */
+}
+/* Layered lead: written oscillator, detuned companion for chorus
+   width, octave-below body, sine sheen an octave up. Same notes. */
+function musicLead(midi, at, dur, type, vol){
+  const freq = midiHz(midi), bright = type==='square';
+  musicNote(bus.lead, freq, at, dur, type, vol,
+    {sustain:true, pan:0.07, vibrato:true, filterFreq:bright?5600:4300, filterEnd:bright?3100:2600});
+  musicNote(bus.lead, freq, at, dur, type, vol*0.3,
+    {sustain:true, pan:-0.14, detune:5, vibrato:true, filterFreq:bright?4800:3800, filterEnd:2600});
+  musicNote(bus.lead, freq/2, at, dur, bright?'triangle':'sine', vol*0.27,
+    {sustain:true, sustainLevel:0.62, filterFreq:1700});
+  musicNote(bus.lead, freq*2, at, Math.min(dur,0.4), 'sine', vol*0.14, {pan:0.16});
+}
+/* Fuller bass: sub sine, triangle fundamental, filtered saw growl,
+   a touch of octave so the line reads on a phone speaker. */
+function musicBass(midi, at, dur, vol){
+  const freq = midiHz(midi);
+  const held = {sustain:true, sustainLevel:0.6, attack:0.004, release:0.045};
+  musicNote(bus.bass, freq/2, at, dur, 'sine', vol*0.52, held);
+  musicNote(bus.bass, freq, at, dur, 'triangle', vol*0.88, held);
+  musicNote(bus.bass, freq, at, dur*0.82, 'sawtooth', vol*0.3,
+    {sustain:true, sustainLevel:0.6, attack:0.004, release:0.045, filterFreq:640, filterEnd:250});
+  musicNote(bus.bass, freq*2, at, dur*0.55, 'square', vol*0.16, {filterFreq:1500});
+}
+/* Drum kit: kick pitch-drop + click, snare snap + body, hats with a
+   metallic partial, toms for end-of-phrase fills. */
+function musicKick(at, vol){
+  musicNote(bus.drums, 165, at, 0.17, 'sine', vol, {slideTo:46, attack:0.002});
+  musicNote(bus.drums, 58, at, 0.12, 'sine', vol*0.3, {slideTo:44, attack:0.002});
+  musicNoise(bus.drums, at, 0.018, vol*0.16, 'highpass', 1800);
+}
+function musicSnare(at, vol){
+  musicNoise(bus.drums, at, 0.14, vol, 'bandpass', 1850, {q:0.8, pan:-0.05});
+  musicNoise(bus.drums, at, 0.055, vol*0.42, 'highpass', 6500, {pan:0.06});
+  musicNote(bus.drums, 196, at, 0.09, 'triangle', vol*0.5, {slideTo:148, attack:0.002});
+}
+function musicHat(at, vol, open, pan){
+  musicNoise(bus.drums, at, open?0.14:0.04, vol, 'highpass', 7600, {pan});
+  musicNoise(bus.drums, at, open?0.1:0.03, vol*0.4, 'bandpass', 9800, {q:2, pan});
+  musicNote(bus.drums, 7200, at, open?0.09:0.03, 'sine', vol*0.14, {pan});
+}
+function musicTom(at, freq, vol, pan){
+  musicNote(bus.drums, freq, at, 0.17, 'sine', vol, {slideTo:freq*0.62, attack:0.002, pan});
+  musicNote(bus.drums, freq*1.5, at, 0.08, 'triangle', vol*0.32, {slideTo:freq, attack:0.002, pan});
+}
 function scheduleMusic(){
   if(!AC || !Music.track) return;
+  /* If the tab was backgrounded and the clock ran away, resync instead
+     of bursting through a backlog of steps. */
+  if(Music.nextTime < AC.currentTime - 0.1) Music.nextTime = AC.currentTime + 0.05;
   const t = Music.track, pat = buildPattern(t);
-  const stepDur = 60/t.bpm/4;
+  const stepDur = 60/t.bpm/4; /* one step = a sixteenth */
   while(Music.nextTime < AC.currentTime + 0.14){
     const s = Music.step, at = Music.nextTime;
     const inten = Music.intensity;
-    /* Level-matched leads: square waves read louder than triangle at the
-       same gain, so square gets a lower gain and both sit at the same
-       loudness. Bass and kick sit under the melody, not over it. */
-    const leadVol = t.soft ? 0.16 : (t.wave==='square' ? 0.11 : t.wave==='sawtooth' ? 0.12 : 0.14);
+    const bar = Math.floor(s/16), inBar = s%16;
+    /* Echo locked to tempo: a dotted eighth = three sixteenths. */
+    if(echoDelay) echoDelay.delayTime.setTargetAtTime(stepDur*3, at, 0.03);
+    /* Human timing: offbeat eighths lean back (swing), each layer gets
+       a few ms of character, downbeats stay anchored. Zen leans
+       furthest; boss tracks stay tight. */
+    const swing = (t.soft ? 0.075 : t.cat==='Boss' ? 0.035 : 0.055) * stepDur * 2;
+    const offbeat = inBar%4===2;
+    const leadAt = at + (offbeat?swing:0) + grooveJitter(s,1);
+    const bassAt = at + (offbeat?swing*0.55:0) + grooveJitter(s,2)*0.6;
+    const drumAt = at + (offbeat?swing*0.8:0);
+    /* Lead: written notes/rhythms exactly as composed, layered voice.
+       Square and triangle stay level-matched. */
     if(pat.lead[s]){
       const leadLen = pat.leadLen ? pat.leadLen[s] : 0;
       const leadDur = leadLen ? leadLen*stepDur*0.92 : stepDur*3.2;
-      tone(musicGain, midiHz(pat.lead[s]), at, leadDur, t.wave, leadVol, undefined, !!leadLen);
-      if(t.cat==='Christmas') tone(musicGain, midiHz(pat.lead[s]+12), at, Math.min(leadDur,0.35), 'sine', 0.03); /* soft bell doubling */
+      const accent = (inBar===0?1.06:inBar===8?1.02:offbeat?0.94:1) * grooveVelocity(s,1);
+      const leadVol = (t.soft ? 0.06 : t.wave==='triangle' ? 0.082 : t.wave==='sawtooth' ? 0.07 : 0.067) * accent;
+      musicLead(pat.lead[s], leadAt, leadDur, t.wave, leadVol);
+      if(t.cat==='Christmas'){
+        /* Bell doubling an octave up, soft fifth partial. */
+        musicNote(bus.lead, midiHz(pat.lead[s]+12), leadAt, Math.min(leadDur,0.42), 'sine', 0.015, {pan:0.18});
+        musicNote(bus.lead, midiHz(pat.lead[s]+19), leadAt, Math.min(leadDur,0.26), 'sine', 0.006, {pan:-0.12});
+      }
     }
-    if(pat.bass[s]) tone(musicGain, midiHz(pat.bass[s]), at, stepDur*3.4, 'triangle', t.soft?0.10:0.08);
-    if(inten>=3 && pat.arp[s] && s%2===0) tone(musicGain, midiHz(pat.arp[s]), at, stepDur*1.6, 'square', 0.045);
+    /* Warm pad at the top of each bar: detuned root/fifth/octave pairs
+       spread across the field, slow attack, released into the reverb.
+       Root/fifth only, so it never clashes with the chord quality. */
+    if(inBar===0 && pat.bass[s]){
+      const rootMidi = pat.bass[s]+12;
+      [0,7,12].forEach((toneOff,i)=>{
+        const pan = [-0.38,0,0.38][i];
+        for(const detune of [-6,6]){
+          musicNote(bus.pad, midiHz(rootMidi+toneOff), at, stepDur*16.8, 'triangle',
+            t.soft?0.006:0.0075,
+            {sustain:true, sustainLevel:0.78, attack:0.22, release:0.35,
+             pan:pan+(detune<0?-0.06:0.06), detune, filterFreq:2400});
+        }
+      });
+    }
+    /* Bass: same written roots, fuller voice, under the lead. */
+    if(pat.bass[s]){
+      musicBass(pat.bass[s], bassAt, stepDur*3.4,
+        (t.soft?0.04:0.052) * grooveVelocity(s,2));
+    }
+    /* Arpeggio: two-oscillator pluck, alternating pan. */
+    if(inten>=3 && pat.arp[s] && s%2===0){
+      const arpAt = at + (offbeat?swing*0.7:0) + grooveJitter(s,7)*0.7;
+      const vol = 0.02 * grooveVelocity(s,7);
+      const pan = (s/2)%2===0 ? -0.26 : 0.26;
+      musicNote(bus.arp, midiHz(pat.arp[s]), arpAt, stepDur*1.6, 'square', vol,
+        {pan, filterFreq:4200, filterEnd:2400});
+      musicNote(bus.arp, midiHz(pat.arp[s]-12), arpAt, stepDur*1.4, 'triangle', vol*0.5,
+        {pan:-pan*0.6});
+    }
+    /* Drums: kick on 1 and 3, snare backbeat on 2 and 4, hats on
+       eighths; ghost snare, open hat, phrase crash and a tom fill at
+       full intensity. */
     if(!t.soft && inten>=2){
-      if(s%8===0) tone(musicGain, 120, at, 0.12, 'sine', 0.16, 42);            /* kick */
-      if(s%16===8) noiseHit(musicGain, at, 0.09, 0.10, 1800, 'bandpass');     /* snare */
-      if(s%2===0) noiseHit(musicGain, at, 0.03, s%4===2?0.05:0.03, 8000);    /* hats */
+      if(inBar===0 || inBar===8 || (inten>=4 && inBar===14)){
+        musicKick(drumAt + grooveJitter(s,3)*0.4,
+          (inBar===14?0.082:0.1) * grooveVelocity(s,3));
+      }
+      if(inBar===4 || inBar===12){
+        musicSnare(drumAt + 0.003 + grooveJitter(s,4), 0.052*grooveVelocity(s,4));
+      }
+      if(inten>=4 && inBar===10) musicSnare(drumAt + grooveJitter(s,4), 0.017);
+      if(s%2===0){
+        const hatPan = inBar%4===0 ? -0.18 : 0.18;
+        musicHat(drumAt + grooveJitter(s,5),
+          (inBar%4===0?0.017:0.027)*grooveVelocity(s,5),
+          inten>=4 && inBar===14, hatPan);
+      }
+      if(inten>=4){
+        if(s%2===1) musicHat(at + swing*0.35 + grooveJitter(s+40,5), 0.013*grooveVelocity(s+40,5), false, inBar%4<2?0.18:-0.18);
+        if(inBar===0 && bar%4===0) musicNoise(bus.drums, at, 0.55, 0.011, 'highpass', 6000, {pan:0.1, attack:0.004});
+        if(bar%4===3 && inBar===13) musicTom(drumAt, 196, 0.034, -0.22);
+        if(bar%4===3 && inBar===15) musicTom(drumAt, 147, 0.038, 0.22);
+      }
     }
-    /* Sleigh bells on Christmas tracks at every intensity, so level 1
-       sounds festive before the drums arrive. */
+    /* Sleigh bells on Christmas tracks at every intensity: three
+       partials and a breath of noise, alternating sides. */
     if(t.cat==='Christmas' && s%4===2){
-      tone(musicGain, 4600, at, 0.07, 'sine', 0.012);
-      tone(musicGain, 6400, at, 0.05, 'sine', 0.008);
+      const bellAt = at + swing + grooveJitter(s,6);
+      const pan = (bar + inBar/2)%4<2 ? -0.3 : 0.3;
+      musicNote(bus.drums, 5200, bellAt, 0.09, 'sine', 0.01, {pan});
+      musicNote(bus.drums, 6900, bellAt, 0.07, 'sine', 0.007, {pan:-pan});
+      musicNote(bus.drums, 9100, bellAt, 0.045, 'sine', 0.0035, {pan});
+      musicNoise(bus.drums, bellAt, 0.028, 0.005, 'highpass', 9000, {pan});
     }
-    if(t.soft && s%16===0) tone(musicGain, midiHz(t.root-12), at, stepDur*14, 'sine', 0.10);
+    if(t.soft && s%16===0) musicNote(bus.pad, midiHz(t.root-12), at, stepDur*14, 'sine', 0.05, {sustain:true, sustainLevel:0.7, attack:0.05, release:0.3});
     Music.step++;
     Music.nextTime += stepDur;
     if(Music.step>=pat.total){
@@ -745,6 +1156,7 @@ function makeBrick(col,row,opts){
     color:o.color||ROW_COLORS[row%ROW_COLORS.length],
     sway:!!o.sway, phase:Math.random()*TAU,
     value:o.value||0, climbT:Math.random()*3,
+    respawnsLeft:(o.type==='regen'?2:0),
     regenT:0, alive:true, hitFlash:0, born:0
   };
 }
@@ -789,6 +1201,95 @@ function genBricks(level){
   if(!bricks.some(b=>b.type!=='steel')) bricks.push(makeBrick(3,0,{}),makeBrick(4,0,{}));
   return bricks;
 }
+/* Column guard: steel must never strand a breakable brick where the
+   ball, lasers and Fireball can't reach it — they all approach from
+   below and bounce off unbreakable steel, so steel dealt into the
+   bottom cell of a column trapped everything above it, and while that
+   stranded brick stood the regen revival gate stayed open and the
+   level could never clear. Two minimal passes:
+   1. Per column, if the lowest occupied cell is steel, swap it with
+      the lowest breakable brick in that column (type/HP/respawns move
+      together, so counts are unchanged). An all-steel column strands
+      nothing and is left alone.
+   2. Flood-fill backstop for the rarer enclosure the swap can't fix:
+      every alive breakable must be reachable from below through empty
+      or breakable cells; if some are sealed off, the cheapest gate
+      (fewest steel on the path from below) becomes normal bricks.
+   Runs on every dealt level and on a resumed run dealt before this
+   guard existed, so a stuck level repairs itself. */
+function guardBrickField(bricks){
+  const occupied = bricks.filter(b=>b && isFinite(b.x) && isFinite(b.y) && (b.alive || b.regenT>0));
+  if(!occupied.some(b=>b.type==='steel')) return;
+  if(!occupied.some(b=>b.alive && b.type!=='steel')) return;
+  const palette = holiday?XMAS_COLORS:ROW_COLORS;
+  const recolor = b=>{ b.color = palette[((b.row%palette.length)+palette.length)%palette.length]; };
+  for(let c=0;c<COLS;c++){
+    const column = occupied.filter(b=>b.col===c).sort((a,b)=>b.row-a.row);
+    const lowest = column[0];
+    if(!lowest || lowest.type!=='steel') continue;
+    const partner = column.find(b=>b.alive && b.type!=='steel');
+    if(!partner) continue;
+    const bundle = {type:lowest.type, hp:lowest.hp, maxHp:lowest.maxHp, respawnsLeft:lowest.respawnsLeft};
+    lowest.type=partner.type; lowest.hp=partner.hp; lowest.maxHp=partner.maxHp; lowest.respawnsLeft=partner.respawnsLeft;
+    partner.type=bundle.type; partner.hp=bundle.hp; partner.maxHp=bundle.maxHp; partner.respawnsLeft=bundle.respawnsLeft;
+    recolor(lowest); recolor(partner);
+  }
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  const maxRow = Math.max.apply(null, occupied.map(b=>b.row));
+  for(let pass=0; pass<=occupied.length; pass++){
+    const cell = {};
+    for(const b of occupied) cell[b.col+','+b.row]=b;
+    const reachable = new Set(), queue = [];
+    for(let c=0;c<COLS;c++){ reachable.add(c+','+(maxRow+1)); queue.push([c,maxRow+1]); }
+    while(queue.length){
+      const [c,r] = queue.pop();
+      for(const [dc,dr] of dirs){
+        const nc=c+dc, nr=r+dr;
+        if(nc<0||nc>=COLS||nr<-1||nr>maxRow+1) continue;
+        const key=nc+','+nr;
+        if(reachable.has(key)) continue;
+        const b=cell[key];
+        if(b && b.type==='steel') continue;
+        reachable.add(key); queue.push([nc,nr]);
+      }
+    }
+    const stranded = occupied.filter(b=>b.alive && b.type!=='steel' && !reachable.has(b.col+','+b.row));
+    if(!stranded.length) return;
+    /* Cheapest gate: 0-1 BFS from below, entering steel costs 1. */
+    const dist={}, prev={}, deque=[];
+    for(let c=0;c<COLS;c++){ dist[c+','+(maxRow+1)]=0; deque.push([c,maxRow+1]); }
+    while(deque.length){
+      const [c,r] = deque.shift();
+      const d = dist[c+','+r];
+      for(const [dc,dr] of dirs){
+        const nc=c+dc, nr=r+dr;
+        if(nc<0||nc>=COLS||nr<-1||nr>maxRow+1) continue;
+        const key=nc+','+nr, b=cell[key];
+        const nd = d + (b && b.type==='steel' ? 1 : 0);
+        if(dist[key]==null || nd<dist[key]){
+          dist[key]=nd; prev[key]=c+','+r;
+          if(b && b.type==='steel') deque.push([nc,nr]); else deque.unshift([nc,nr]);
+        }
+      }
+    }
+    let target=null, best=Infinity;
+    for(const b of stranded){
+      const d=dist[b.col+','+b.row];
+      if(d!=null && d<best){ best=d; target=b; }
+    }
+    if(!target || !isFinite(best)) return;
+    let key=target.col+','+target.row, converted=false;
+    while(prev[key]!=null){
+      const b=cell[key];
+      if(b && b.type==='steel'){
+        b.type='normal'; b.hp=1; b.maxHp=1; b.respawnsLeft=0; recolor(b);
+        converted=true;
+      }
+      key=prev[key];
+    }
+    if(!converted) return;
+  }
+}
 function spawnBoss(typeIdx, cycle, hpScale){
   const def = BOSS_TYPES[typeIdx % BOSS_TYPES.length];
   const baseHp = [26,22,24,24,32][typeIdx % BOSS_TYPES.length];
@@ -818,6 +1319,7 @@ function setupLevel(level, first){
   } else {
     const bossLevel = (G.mode==='infinity'||G.mode==='daily') && level%5===0;
     G.bricks = genBricks(level);
+    guardBrickField(G.bricks);
     if(bossLevel){
       G.bricks = G.bricks.slice(0, Math.min(10,G.bricks.length));
       G.bricks.forEach(b=>{ b.y += 120; });
@@ -857,7 +1359,7 @@ function showBanner(text, sub){ banner = {text, sub:sub||'', t:0}; }
    remembered on the device, and several debuting together queue up. */
 const CUE_TEXT = {
   bomb:'BOMB BRICK — hit it and it chain-explodes its neighbours',
-  gold:'GEM BRICK — worth 100 points',
+  gold:'GEM BRICK — worth 300 points',
   regen:'REGEN BRICK — it grows back, so finish it last',
   armored:'ARMORED BRICK — the number is hits left',
   steel:'STEEL BRICK — unbreakable, play around it'
@@ -899,9 +1401,11 @@ function addScore(base, x, y){
   updateHUD();
   return pts;
 }
-function floater(x,y,text,color){
-  G.floaters.push({x,y,text,color:color||'#fff',t:0});
-  if(G.floaters.length>24) G.floaters.shift();
+function floater(x,y,text,color,small){
+  /* `small` floaters are the brief "+1" climb labels in Rising Numbers:
+     shorter-lived and slower-rising, so they stay on their brick. */
+  G.floaters.push({x,y,text,color:color||'#fff',t:0,small:!!small});
+  if(G.floaters.length>40) G.floaters.shift();
 }
 function burst(x,y,color,n,speed){
   if(reducedMotion) n=Math.ceil(n/3);
@@ -993,7 +1497,13 @@ function damageBrick(b, dmg, chain){
   addFever(b.type==='gold'?0:4.5);
   burst(c.x,c.y,b.color,b.type==='gold'?22:13,210);
   sfx('brick',G.combo);
-  if(b.type==='regen' && G.mode!=='rising'){
+  /* Regen bricks come back only while a regular brick still stands,
+     and only twice. Counting other regen bricks here let a pair of
+     them sustain each other once everything else was gone — with just
+     steel beside them, the level could never be finished. */
+  if(b.type==='regen' && G.mode!=='rising' && b.respawnsLeft>0 &&
+     G.bricks.some(o=>o!==b && o.alive && o.type!=='steel' && o.type!=='regen')){
+    b.respawnsLeft--;
     b.regenT = 6; /* ghost counts as remaining until it returns */
   }
   if(b.type==='bomb'){
@@ -1099,20 +1609,33 @@ function update(dt){
   updateCapsules(dt);
   updateOrbs(dt);
   updateBolts(dt);
-  /* regen bricks return */
+  /* Regen bricks return — but only if a regular brick still stands
+     when the timer runs out. The destruction-time check isn't enough:
+     the last regular brick can fall inside the 6-second window (bomb
+     chain, Fireball, multi-ball), and reviving anyway left regen
+     bricks popping back beside steel with the level held open. If
+     nothing regular stands, cancel the comeback; the level-clear
+     check below then completes the level. */
   for(const b of G.bricks){
     b.hitFlash=Math.max(0,b.hitFlash-dt);
     if(!b.alive && b.regenT>0){
       b.regenT-=dt;
-      if(b.regenT<=0){ b.alive=true; b.hp=b.maxHp; const c=brickCenter(b); burst(c.x,c.y,b.color,8,120); }
+      if(b.regenT<=0){
+        if(G.bricks.some(o=>o!==b && o.alive && o.type!=='steel' && o.type!=='regen')){
+          b.alive=true; b.hp=b.maxHp; b.regenT=0; b.hitFlash=0.15;
+          const c=brickCenter(b); burst(c.x,c.y,b.color,8,120);
+        } else {
+          b.regenT=0;
+        }
+      }
     }
   }
   G.bricks=G.bricks.filter(b=>b.alive||b.regenT>0);
   /* particles & floaters */
   for(const p of G.particles){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=340*dt; }
   G.particles=G.particles.filter(p=>p.t<p.life);
-  for(const f of G.floaters){ f.t+=dt; f.y-=42*dt; }
-  G.floaters=G.floaters.filter(f=>f.t<1.05);
+  for(const f of G.floaters){ f.t+=dt; f.y-=(f.small?18:42)*dt; }
+  G.floaters=G.floaters.filter(f=>f.t<(f.small?0.85:1.05));
   /* level clear */
   if((G.mode==='infinity'||G.mode==='daily'||G.mode==='blitz'||G.mode==='zen') && !G.boss && G.balls.length && remainingBricks()===0){
     levelCleared();
@@ -1120,10 +1643,19 @@ function update(dt){
 }
 function updateRising(dt){
   G.dropTimer-=dt;
-  for(const b of G.bricks){
-    if(b.alive && b.value>0){
-      b.climbT-=dt;
-      if(b.climbT<=0){ b.value++; b.climbT=2.6; }
+  /* Numbers climb +1 while a brick goes unhit, without a cap — only
+     while the ball is live, no punishment for lining up a launch.
+     Label each tick so a climb reads as repeated +1 steps rather
+     than the number jumping on its own. */
+  if(G.balls.some(b=>!b.held && !b.magnet)){
+    for(const b of G.bricks){
+      if(b.alive && b.value>0){
+        b.climbT-=dt;
+        if(b.climbT<=0){
+          b.value++; b.climbT=2.6; b.hitFlash=Math.max(b.hitFlash,0.15);
+          floater(b.x+b.w/2, b.y-3, '+1', '#a3e635', true);
+        }
+      }
     }
   }
   if(G.dropTimer<=0){
@@ -1215,7 +1747,7 @@ function collideBall(ball){
     if(!b.alive) continue;
     const bx=b.x+swayOffset(b);
     if(ball.x+r<bx||ball.x-r>bx+b.w||ball.y+r<b.y||ball.y-r>b.y+b.h) continue;
-    const fire=G.powers.fire>0;
+    const fire=G.powers.fire>0 && b.type!=='steel';
     if(!fire){
       const overlapL=(ball.x+r)-bx, overlapR=(bx+b.w)-(ball.x-r);
       const overlapT=(ball.y+r)-b.y, overlapB=(b.y+b.h)-(ball.y-r);
@@ -1228,7 +1760,7 @@ function collideBall(ball){
       const sp=Math.hypot(ball.vx,ball.vy);
       if(Math.abs(ball.vy)<sp*0.24){ ball.vy=(ball.vy<0?-1:1)*sp*0.24; ball.vx=Math.sign(ball.vx||1)*Math.sqrt(sp*sp-ball.vy*ball.vy); }
     }
-    if(!b._cool || G.time-b._cool>0.09){ b._cool=G.time; damageBrick(b, fire?2:1); }
+    if(!b._cool || G.time-b._cool>0.09){ b._cool=G.time; damageBrick(b, fire?99:1); if(fire){ const c=brickCenter(b); burst(c.x,c.y,'#fb923c',8,160); } }
     if(!fire) break;
   }
   /* orbs can be swatted */
@@ -1409,6 +1941,7 @@ function loseLife(reason){
 function endGame(title){
   if(!G||G.over) return;
   G.over=true; screen='over';
+  clearSavedRun(); resumeOffer=null; touchDrag=null; pointerDown=null;
   sfx('over');
   Music.setContext('menu');
   const detail = G.mode==='bossrush' ? 'Cycle '+G.cycle+' · '+G.bossIdx+'/5 bosses'
@@ -1803,6 +2336,21 @@ function draw(t){
       ctx.beginPath(); ctx.arc(o.x-2.4,o.y-2.4,o.r*0.34,0,TAU); ctx.fill();
       ctx.restore();
     }
+    /* Faint aim guide above the paddle centre while a touch drag is
+       active, so the bounce direction is easy to read with the finger
+       up-screen. Fades toward the top; gone when the finger lifts. */
+    if(touchDrag && screen==='playing'){
+      ctx.save();
+      const guideGrad=ctx.createLinearGradient(0,PADDLE_Y-150,0,PADDLE_Y);
+      guideGrad.addColorStop(0,'rgba(165,243,252,0)');
+      guideGrad.addColorStop(1,'rgba(165,243,252,0.38)');
+      ctx.strokeStyle=guideGrad; ctx.lineWidth=2; ctx.setLineDash([3,7]);
+      ctx.beginPath();
+      ctx.moveTo(G.paddle.x,PADDLE_Y-6);
+      ctx.lineTo(G.paddle.x,PADDLE_Y-150);
+      ctx.stroke();
+      ctx.restore();
+    }
     drawPaddle(t);
     for(const ball of G.balls) drawBall(ball);
     /* particles */
@@ -1814,8 +2362,13 @@ function draw(t){
     /* floaters */
     ctx.textAlign='center';
     for(const f of G.floaters){
-      ctx.globalAlpha=1-f.t/1.05;
-      ctx.font='900 '+(f.text.length>12?17:15)+'px system-ui';
+      ctx.globalAlpha=Math.max(0,1-f.t/(f.small?0.85:1.05));
+      ctx.font='900 '+(f.small?11:f.text.length>12?17:15)+'px system-ui';
+      if(f.small){
+        /* Dark outline so the "+1" reads over bright bricks and snow. */
+        ctx.lineWidth=3; ctx.strokeStyle='rgba(5,6,20,.75)';
+        ctx.strokeText(f.text,f.x,f.y);
+      }
       ctx.fillStyle=f.color;
       ctx.fillText(f.text,f.x,f.y);
     }
@@ -1953,6 +2506,7 @@ function refreshMenu(){
   $('top5Title').textContent='Your top 5 — '+modeById(selectedMode).name;
   $('top5Body').innerHTML=top5HTML(selectedMode);
   $('playBtn').innerHTML='▶&nbsp; PLAY '+modeById(selectedMode).name.toUpperCase();
+  refreshResumePanel();
 }
 function buildTrackList(){
   const cats=['Launch','Gameplay','Boss','Zen','Christmas'];
@@ -1967,18 +2521,24 @@ function buildTrackList(){
   const sum=$('soundtrackSummary'); if(sum) sum.textContent='♪ The soundtrack — '+ALL_TRACKS.length+' tracks';
 }
 function buildLights(){
+  /* v21: two strands of 15 bulbs (30 total), the second hanging lower
+     and offset by half a spacing so the bulbs interleave. The canvas
+     arena lights already run 2 x 15. */
   const box=$('lights');
   const cols=['#ff4757','#ffd75e','#2ee66b','#37e6ff','#ff8ae2','#ffb35c'];
-  for(let i=0;i<16;i++){
-    const s=document.createElement('span');
-    s.className='bulb';
-    const x=(i+0.5)/16*100;
-    s.style.left=x+'%';
-    s.style.top=(13+Math.sin(i/15*Math.PI*3)*7)+'px';
-    s.style.background=cols[i%cols.length];
-    s.style.boxShadow='0 0 10px 2px '+cols[i%cols.length];
-    s.style.animationDelay=(i*0.13)+'s';
-    box.appendChild(s);
+  let idx=0;
+  for(let strand=0;strand<2;strand++){
+    for(let i=0;i<15;i++,idx++){
+      const s=document.createElement('span');
+      s.className='bulb';
+      const x=(i+0.5+strand*0.5)/15.5*100;
+      s.style.left=x+'%';
+      s.style.top=(13+strand*17+Math.sin(i/14*Math.PI*3+strand*1.3)*7)+'px';
+      s.style.background=cols[idx%cols.length];
+      s.style.boxShadow='0 0 10px 2px '+cols[idx%cols.length];
+      s.style.animationDelay=(idx*0.13)+'s';
+      box.appendChild(s);
+    }
   }
 }
 function refreshToggleButtons(){
@@ -2029,6 +2589,7 @@ function toggleSfx(){
 /* ---------------- flow ---------------- */
 function startGame(mode){
   initAudio();
+  clearSavedRun(); resumeOffer=null; touchDrag=null; pointerDown=null;
   selectedMode=mode;
   newGame(mode);
   screen='playing';
@@ -2043,6 +2604,8 @@ function startGame(mode){
 function pauseGame(){
   if(screen!=='playing') return;
   screen='paused';
+  touchDrag=null; pointerDown=null;
+  saveSavedRun();
   $('pauseSub').textContent=modeById(G.mode).name+' · Score '+fmt(G.score)+
     (G.mode==='zen'?' · Level '+G.level:'');
   $('finishBtn').style.display=G.mode==='zen'?'':'none';
@@ -2054,6 +2617,8 @@ function resumeGame(){
   showOverlay(null);
 }
 function toMenu(){
+  /* Quitting abandons the run, so its resume snapshot goes too. */
+  clearSavedRun(); resumeOffer=null; touchDrag=null; pointerDown=null;
   screen='menu'; G=null; banner=null;
   showOverlay('menuOv');
   Music.setContext('menu');
@@ -2063,6 +2628,11 @@ function toMenu(){
 
 /* ---------------- input ---------------- */
 let pointerDown=null;
+/* Active touch drag for relative (drag-anywhere) paddle control: the
+   paddle follows the finger's horizontal movement 1:1 from wherever
+   the finger landed, so the finger can stay up-screen, clear of the
+   paddle it would otherwise hide. */
+let touchDrag=null;
 function canvasPos(e){
   const rect=canvas.getBoundingClientRect();
   return {x:(e.clientX-rect.left)/rect.width*W, y:(e.clientY-rect.top)/rect.height*H};
@@ -2071,14 +2641,31 @@ canvas.addEventListener('pointerdown',e=>{
   initAudio();
   const p=canvasPos(e);
   pointerDown={x:p.x,y:p.y,t:performance.now()};
-  if(G&&screen==='playing'&&G.paddle.stun<=0) G.paddle.x=p.x;
-  canvas.setPointerCapture(e.pointerId);
+  if(e.pointerType==='touch'){
+    /* Record where the finger landed but do NOT move the paddle to
+       it. A second finger mid-drag is ignored for steering. */
+    if(!touchDrag) touchDrag={pointerId:e.pointerId,lastX:p.x};
+  } else if(G&&screen==='playing'&&G.paddle.stun<=0){
+    G.paddle.x=p.x; /* mouse/pen: absolute, as before */
+  }
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){ /* drag works without capture */ }
   e.preventDefault();
 });
 canvas.addEventListener('pointermove',e=>{
   if(!pointerDown||!G||screen!=='playing') return;
   const p=canvasPos(e);
-  if(G.paddle.stun<=0) G.paddle.x=p.x;
+  if(e.pointerType==='touch'){
+    if(!touchDrag||touchDrag.pointerId!==e.pointerId) return;
+    if(G.paddle.stun<=0){
+      /* 1:1 with the finger, clamped every move so dragging past an
+         edge and back responds immediately — no dead zone. */
+      const pw=paddleWidth();
+      G.paddle.x=clamp(G.paddle.x+(p.x-touchDrag.lastX), pw/2+4, W-pw/2-4);
+    }
+    touchDrag.lastX=p.x;
+  } else if(G.paddle.stun<=0){
+    G.paddle.x=p.x;
+  }
   e.preventDefault();
 });
 canvas.addEventListener('pointerup',e=>{
@@ -2086,12 +2673,16 @@ canvas.addEventListener('pointerup',e=>{
   if(pointerDown&&G&&screen==='playing'){
     const dt=performance.now()-pointerDown.t;
     const moved=Math.hypot(p.x-pointerDown.x,p.y-pointerDown.y);
-    if(dt<320&&moved<16) tryLaunch();
+    if(dt<320&&moved<16) tryLaunch(); /* tap-to-launch, unchanged */
   }
   pointerDown=null;
+  if(touchDrag&&touchDrag.pointerId===e.pointerId) touchDrag=null;
   e.preventDefault();
 });
-canvas.addEventListener('pointercancel',()=>{ pointerDown=null; });
+canvas.addEventListener('pointercancel',e=>{
+  pointerDown=null;
+  if(touchDrag&&touchDrag.pointerId===e.pointerId) touchDrag=null;
+});
 function tryLaunch(){
   if(!G||screen!=='playing') return;
   for(const b of G.balls){
@@ -2125,9 +2716,14 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{ keys[e.code]=false; });
 document.addEventListener('pointerdown',()=>initAudio(),{once:false});
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) pauseGame(); });
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ saveSavedRun(); pauseGame(); }
+});
+window.addEventListener('pagehide',()=>{ saveSavedRun(); });
 
 $('playBtn').addEventListener('click',()=>startGame(selectedMode));
+$('resumeRunBtn').addEventListener('click',resumeRun);
+$('discardRunBtn').addEventListener('click',discardResume);
 $('pauseBtn').addEventListener('click',()=>{ initAudio(); if(screen==='playing') pauseGame(); else if(screen==='paused') resumeGame(); });
 $('resumeBtn').addEventListener('click',resumeGame);
 $('restartBtn').addEventListener('click',()=>startGame(G?G.mode:selectedMode));
@@ -2166,13 +2762,22 @@ function frame(ts){
   requestAnimationFrame(frame);
   const dt=Math.min(0.033,lastTs?(ts-lastTs)/1000:0.016);
   lastTs=ts;
+  /* Snapshot the live run about once a second so a reload can offer
+     it back; endGame clears it, so a finished run never resurrects. */
+  if(ts-lastRunSave>1000){ lastRunSave=ts; saveSavedRun(); }
   if(screen==='playing') update(dt);
   else if(banner){ banner.t+=dt; if(banner.t>1.9) banner=null; }
+  /* In Rising Numbers the number is hits left — except while Fireball
+     burns, when any brick breaks in one hit however big its number
+     is. Say so while it lasts. */
+  $('fireTag').classList.toggle('show',
+    !!(G && screen==='playing' && G.mode==='rising' && G.powers.fire>0));
   draw(ts/1000);
 }
 /* ---------------- init ---------------- */
 buildLights();
 buildTrackList();
+resumeOffer=loadSavedRun();
 refreshMenu();
 document.body.classList.toggle('xmas',holiday);
 refreshToggleButtons();
