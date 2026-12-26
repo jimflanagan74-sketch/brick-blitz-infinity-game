@@ -203,7 +203,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v22</div>
+        <div class="buildstamp">BUILD v23</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -304,7 +304,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v22). Canvas graphics + procedural
+   Single-file static build (BUILD v23). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -1360,11 +1360,19 @@ function setupLevel(level, first){
   checkFirstEncounters(); /* v15: explain any special brick debuting this level */
 }
 function dropInterval(){
-  /* v22: rows drop sooner than v21 at every wave, and keep tightening. */
+  /* v23 easing: wave 1 rows drop every ~15.9s, tightening through
+     waves 2-3, then back to the exact v22 pace from wave 4 onward. */
+  if(G.wave===1) return 15.9;
+  if(G.wave===2) return 10.0;
+  if(G.wave===3) return 6.5;
   return Math.max(1.65, 6.6 - (G.wave-1)*0.5 - G.rowsDropped*0.045);
 }
 function climbInterval(){
-  /* v22: numbers climb faster than v21's fixed 2.6s, quicker each wave. */
+  /* v23 easing: wave 1 numbers climb every ~8.2s, tightening through
+     waves 2-3, then back to the exact v22 pace from wave 4 onward. */
+  if(G.wave===1) return 8.2;
+  if(G.wave===2) return 4.6;
+  if(G.wave===3) return 2.6;
   return Math.max(0.85, 2.15 - (G.wave-1)*0.16 - G.rowsDropped*0.012);
 }
 function spawnNumberRow(rowIdx){
