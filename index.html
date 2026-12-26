@@ -15,10 +15,11 @@
     margin:0;background:#05060f;color:#eef2ff;
     font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     overflow:hidden;overscroll-behavior:none;
+    padding-top:env(safe-area-inset-top,0px);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   body.xmas{background:#04140d}
-  #app{display:flex;flex-direction:column;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:620px;margin:0 auto}
+  #app{display:flex;flex-direction:column;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - env(safe-area-inset-top,0px));max-width:620px;margin:0 auto}
   /* ---------- HUD ---------- */
   #hud{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;min-height:48px}
   #hud .stat{line-height:1.05;min-width:0}
@@ -203,7 +204,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v25</div>
+        <div class="buildstamp">BUILD v26</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -304,7 +305,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v25). Canvas graphics + procedural
+   Single-file static build (BUILD v26). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
