@@ -204,7 +204,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v26</div>
+        <div class="buildstamp">BUILD v27</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -305,7 +305,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v26). Canvas graphics + procedural
+   Single-file static build (BUILD v27). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -413,7 +413,7 @@ function loadSavedRun(){
       particles:[], floaters:[], boss:null, shake:0, flash:0,
       paddle:{x:W/2,w:92,stun:0,shrink:0},
       powers:{wide:0,fire:0,laser:0,slow:0,magnet:0,shield:0},
-      laserCd:0, dropTimer:0, rowsDropped:0, dailySeed:hashStr(localDateStr()),
+      laserCd:0, dropTimer:0, rowsDropped:0, waveDrops:0, dailySeed:hashStr(localDateStr()),
       over:false, startedAt:Date.now(), ballsLost:0, bricksBroken:0, pending:null
     };
     const restored = Object.assign(base, g, {
@@ -1138,7 +1138,7 @@ function newGame(mode){
     particles:[], floaters:[], boss:null, shake:0, flash:0,
     paddle:{x:W/2, w:92, stun:0, shrink:0},
     powers:{wide:0,fire:0,laser:0,slow:0,magnet:0,shield:0},
-    laserCd:0, dropTimer:0, rowsDropped:0, dailySeed,
+    laserCd:0, dropTimer:0, rowsDropped:0, waveDrops:0, dailySeed,
     over:false, startedAt:Date.now(), ballsLost:0, bricksBroken:0
   };
   Music.intensity = 1;
@@ -1352,7 +1352,7 @@ function setupLevel(level, first){
     if(first){ resetBall(true); }
     spawnBoss(G.bossIdx, G.cycle, 1);
   } else if(G.mode==='rising'){
-    G.bricks=[]; G.rowsDropped=0; G.dropTimer=dropInterval();
+    G.bricks=[]; G.rowsDropped=0; G.waveDrops=0; G.dropTimer=dropInterval();
     for(let r=0;r<4;r++) spawnNumberRow(r);
     resetBall(true);
     if(!first) showBanner('Wave '+G.wave,'');
@@ -1375,40 +1375,68 @@ function setupLevel(level, first){
   checkFirstEncounters(); /* v15: explain any special brick debuting this level */
 }
 function dropInterval(){
-  /* v23 easing: wave 1 rows drop every ~15.9s, tightening through
-     waves 2-3, then back to the exact v22 pace from wave 4 onward. */
-  if(G.wave===1) return 15.9;
-  if(G.wave===2) return 10.0;
-  if(G.wave===3) return 6.5;
-  return Math.max(1.65, 6.6 - (G.wave-1)*0.5 - G.rowsDropped*0.045);
+  /* v27: port of main-game v25 descendInterval — the opening waves
+     breathe: wave 1's first new row lands at ~20s, wave 2's at ~16s,
+     wave 3 (~11.8s) is back on the full pace, then the same brutal
+     ramp, accelerating with survival time (elapsed/55) down to a
+     4.2s floor. G.levelTime is the run clock in Rising (setupLevel
+     runs once at wave 1; wave advances never reset it). */
+  const earlyEase = G.wave===1 ? 7.45 : G.wave===2 ? 4.4 : G.wave===3 ? 1.1 : 0;
+  return Math.max(4.2, 13.5 - G.wave*0.95 - G.levelTime/55 + earlyEase);
 }
 function climbInterval(){
-  /* v23 easing: wave 1 numbers climb every ~8.2s, tightening through
-     waves 2-3, then back to the exact v22 pace from wave 4 onward. */
-  if(G.wave===1) return 8.2;
-  if(G.wave===2) return 4.6;
-  if(G.wave===3) return 2.6;
-  return Math.max(0.85, 2.15 - (G.wave-1)*0.16 - G.rowsDropped*0.012);
+  /* v27: port of main-game v25 climb — +1 every ~10.5s on wave 1,
+     ~9.0s on wave 2, ~6.2s on wave 3, then the full pace from wave 4
+     (~5.2s, ~4.8s on wave 5) down to a 2.8s floor. */
+  const climbEase = G.wave===1 ? 4.1 : G.wave===2 ? 3.0 : G.wave===3 ? 0.6 : 0;
+  return Math.max(2.8, 6.8 - G.wave*0.4) + climbEase;
 }
-function spawnNumberRow(rowIdx){
+function spawnNumberRow(rowIdx, pressure){
   const rng = Math.random;
-  /* v22: the number is the hits left, so spawn numbers are honest
-     hit counts. The minimum rises every other wave (1,1,2,2,3,3…)
-     and the spread widens as waves and dropped rows pile up, so the
-     field gets meaner the longer you hold the line. Bomb and gem
+  /* v27 follow-up: exact port of main-game v25 risingRow. The old
+     spread formula (3 + wave + floor(rowsDropped/4), pow-skewed)
+     could deal up to HP 10 at wave-3 start vs the main game's 2–6,
+     so it is replaced wholesale. effWave climbs with survival
+     pressure: +1 per 18 cumulative dropped rows (G.rowsDropped,
+     which still only feeds spawn pressure). Bomb, gem and regen
      bricks show 1: one hit sets them off, and they don't climb. */
-  const minNum = 1 + Math.floor((G.wave-1)/2);
-  const spread = 3 + G.wave + Math.floor(G.rowsDropped/4);
+  const p = pressure==null ? G.rowsDropped : pressure;
+  const effWave = G.wave + Math.floor(p/18);
+  const minNum = 1 + Math.floor((effWave-1)/2);
+  const hpSpread = 2 + effWave;
+  /* Opening caps, on effWave like the main game: wave 1 rolls 1–2
+     hits, wave 2 rolls 1–3. Wave 3 onward is uncapped (2–6 and
+     climbing) — the first real wall stays exactly where it was. */
+  const hpCap = effWave===1 ? 2 : effWave===2 ? 3 : Infinity;
+  const gapChance = Math.max(0.03, 0.12 - effWave*0.01);
+  const steelChance = Math.min(0.04 + effWave*0.01, 0.16);
+  const bombChance = Math.min(0.06 + effWave*0.005, 0.11);
+  const regenChance = effWave>=4 ? 0.04 : 0;
+  const gemChance = 0.03;
+  let spawnedBreakable = false;
   for(let col=0;col<COLS;col++){
-    if(rng()<0.14) continue;
+    if(rng()<gapChance) continue;
     const roll = rng();
     let type='number';
-    if(roll<0.05) type='bomb';
-    else if(roll<0.10) type='gold';
+    if(roll<steelChance) type='steel';
+    else if(roll<steelChance+bombChance) type='bomb';
+    else if(roll<steelChance+bombChance+regenChance) type='regen';
+    else if(roll<steelChance+bombChance+regenChance+gemChance) type='gold';
     const base = type==='number'
-      ? minNum + Math.floor(Math.pow(rng(),1.35) * spread)
+      ? Math.min(hpCap, minNum + Math.floor(rng()*hpSpread))
       : 1;
-    const b = makeBrick(col,rowIdx,{type,value:base,
+    const opts = type==='steel' ? {type, hp:Infinity} : {type, value:base};
+    opts.color = (holiday?XMAS_COLORS:ROW_COLORS)[Math.floor(rng()*ROW_COLORS.length)];
+    const b = makeBrick(col,rowIdx,opts);
+    b.climbT = Math.random()*climbInterval();
+    G.bricks.push(b);
+    if(type!=='steel') spawnedBreakable = true;
+  }
+  /* Main-game guarantee: if the row dealt nothing breakable (all
+     steel, or all gaps), deal one 2-hit number brick at column 0
+     so the row can always be cleared. */
+  if(!spawnedBreakable){
+    const b = makeBrick(0,rowIdx,{type:'number', value:2,
       color:(holiday?XMAS_COLORS:ROW_COLORS)[Math.floor(rng()*ROW_COLORS.length)]});
     b.climbT = Math.random()*climbInterval();
     G.bricks.push(b);
@@ -1489,7 +1517,15 @@ function addFever(n){
 function dropCapsule(x,y,forceType){
   let type = forceType;
   if(!type){
-    const stingy = G.mode==='zen' ? 0.16 : Math.max(0.05, 0.15 - G.level*0.007 - (G.mode==='bossrush'?(G.cycle-1)*0.01:0));
+    /* v27 follow-up: exact port of main-game v25 drop chance —
+       base 0.17 (0.22 in Rising wave 1 only), 0.006/level scaling,
+       0.09 floor, +0.05 while Fever is active (G.feverTime>0, the
+       static equivalent of the main game's g.fever>0). The old
+       base 0.15 / 0.007 scaling / no Fever term under-dropped vs
+       the main game. Zen keeps its flat 0.16; bossrush keeps its
+       per-cycle trim on top of the aligned base. */
+    const dropBase = (G.mode==='rising' && G.wave===1) ? 0.22 : 0.17;
+    const stingy = G.mode==='zen' ? 0.16 : Math.max(0.09, dropBase - G.level*0.006 - (G.mode==='bossrush'?(G.cycle-1)*0.01:0)) + (G.feverTime>0 ? 0.05 : 0);
     const roll = Math.random();
     if(roll < 0.035 && G.mode!=='zen'){ type='shrink'; }
     else if(roll < 0.035+stingy){
@@ -1565,10 +1601,19 @@ function damageBrick(b, dmg, chain){
      and only twice. Counting other regen bricks here let a pair of
      them sustain each other once everything else was gone — with just
      steel beside them, the level could never be finished. */
-  if(b.type==='regen' && G.mode!=='rising' && b.respawnsLeft>0 &&
+  if(b.type==='regen' && b.respawnsLeft>0 &&
      G.bricks.some(o=>o!==b && o.alive && o.type!=='steel' && o.type!=='regen')){
     b.respawnsLeft--;
     b.regenT = 6; /* ghost counts as remaining until it returns */
+  }
+  /* v27: Rising wave-1 gift (main-game v25) — the 3rd brick broken
+     always drops a helpful capsule (wide / fire / multi) in addition
+     to the normal drop roll. Checked before the bomb chain, so a bomb
+     as the 3rd brick can't chain past it. */
+  if(G.mode==='rising' && G.wave===1 && G.bricksBroken===3){
+    const giftKinds = ['wide','fire','multi'];
+    const gift = giftKinds[Math.floor(Math.random()*giftKinds.length)] || 'wide';
+    dropCapsule(clamp(b.x + b.w/2 + 16, 20, W-20), b.y + b.h/2, gift);
   }
   if(b.type==='bomb'){
     sfx('boom'); G.shake=Math.max(G.shake,5); G.flash=0.25;
@@ -1728,10 +1773,14 @@ function updateRising(dt){
   }
   if(G.dropTimer<=0){
     G.dropTimer=dropInterval();
-    G.rowsDropped++;
+    G.rowsDropped++; G.waveDrops++;
     for(const b of G.bricks) b.y += BRICK_H+GAP;
     spawnNumberRow(0);
-    if(G.rowsDropped%6===0){
+    /* v27: main-game v25 — waves advance on a dedicated per-wave
+       counter (8 drops on wave 1, 6 after), NOT the cumulative
+       rowsDropped, which still feeds spawn pressure. */
+    if(G.waveDrops >= (G.wave===1 ? 8 : 6)){
+      G.waveDrops = 0;
       G.wave++; G.level=G.wave;
       showBanner('Wave '+G.wave,'');
       addScore(300);
