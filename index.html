@@ -204,7 +204,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v27</div>
+        <div class="buildstamp">BUILD v28</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -305,7 +305,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v27). Canvas graphics + procedural
+   Single-file static build (BUILD v28). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -496,14 +496,15 @@ let holiday = (function(){
 })();
 let musicMuted = !!store.get('bbi_music_muted', false);
 let sfxMuted   = !!store.get('bbi_sfx_muted', false);
-/* v15: music volume slider — default 0.58, remembered, including zero */
-const _savedVol = store.get('bbi_music_vol', 0.58);
-let musicVol = (typeof _savedVol === 'number' && isFinite(_savedVol)) ? clamp(_savedVol,0,1) : 0.58;
-/* Menu music scales proportionally to in-game music (menu was 0.55 vs 0.9 in-game). */
-function musicBaseGain(){ return musicMuted ? 0 : musicVol * (Music.context==='menu' ? 0.61 : 1); }
+/* v28: music volume slider — default 0.40 (mix rebalance), remembered, including zero */
+const _savedVol = store.get('bbi_music_vol', 0.40);
+let musicVol = (typeof _savedVol === 'number' && isFinite(_savedVol)) ? clamp(_savedVol,0,1) : 0.40;
+/* v28 mix rebalance: the launch/game-over theme runs hotter than in-game music (1.4x) — full on the menu, stepping back to the 0.40 default when play starts. */
+function musicBaseGain(){ return musicMuted ? 0 : musicVol * (Music.context==='menu' ? 1.4 : 1); }
 function applyMusicGain(){ if(musicGain && AC) musicGain.gain.setTargetAtTime(musicBaseGain(), AC.currentTime, 0.03); }
-/* v15: duck the music briefly on every brick hit so the effects cut through;
-   deeper on a bomb. */
+/* v15/v28: duck the music briefly on every brick hit so the effects cut through;
+   deeper on a bomb, and power-up catches duck too. v28 deepens the dip
+   (0.45 -> 0.28, bombs -> 0.16) with a slightly slower recovery. */
 function duckMusic(deep){
   /* v21: duck the loop bus, not the master — the reverb/echo tails keep
      ringing through the dip and the player's volume stays untouched. */
@@ -511,8 +512,8 @@ function duckMusic(deep){
   const now = AC.currentTime;
   loopGain.gain.cancelScheduledValues(now);
   loopGain.gain.setValueAtTime(loopGain.gain.value, now);
-  loopGain.gain.linearRampToValueAtTime(deep?0.22:0.45, now+0.03);
-  loopGain.gain.linearRampToValueAtTime(1, now+0.28);
+  loopGain.gain.linearRampToValueAtTime(deep?0.16:0.28, now+0.03);
+  loopGain.gain.linearRampToValueAtTime(1, now+0.40);
 }
 function persistHoliday(){ store.set('bbi_holiday',{on:holiday, month:nowDate.getFullYear()*12+nowDate.getMonth()}); }
 
@@ -703,7 +704,7 @@ function initAudio(){
   if(!Ctx) return;
   AC = new Ctx();
   buildMusicGraph();
-  sfxGain = AC.createGain(); sfxGain.gain.value = sfxMuted?0:0.55; sfxGain.connect(AC.destination);
+  sfxGain = AC.createGain(); sfxGain.gain.value = sfxMuted?0:0.82; sfxGain.connect(AC.destination);
   /* Slightly pinkened noise: less hissy than white, so snares and hats
      sit warmer in the mix. */
   noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
@@ -1079,6 +1080,9 @@ function sfx(name, opt){
     case 'steel':  tone(sfxGain, 1180, at, .12,'triangle',.14); tone(sfxGain,1560,at,.08,'triangle',.08); break;
     case 'launch': tone(sfxGain, 440, at, .16,'square',.16, 880); break;
     case 'power':  [660,880,1100,1320].forEach((f,i)=>tone(sfxGain,f,at+i*.06,.12,'square',.15)); break;
+    /* v28: capsule-drop cue — bright falling blips for a helpful capsule, dull buzz for the red hazard */
+    case 'drop':    [1320,1100,880].forEach((f,i)=>tone(sfxGain,f,at+i*.07,.08,'square',.13)); break;
+    case 'dropBad': tone(sfxGain, 180, at, .25,'sawtooth',.12, 90); break;
     case 'hazard': tone(sfxGain, 420, at, .3,'sawtooth',.15, 140); break;
     case 'stun':   tone(sfxGain, 90, at, .35,'sawtooth',.22, 60); noiseHit(sfxGain,at,.2,.1,900,'lowpass'); break;
     case 'boom':   noiseHit(sfxGain, at, .45, .4, 500,'lowpass'); tone(sfxGain,140,at,.4,'sine',.4,40); break;
@@ -1535,9 +1539,11 @@ function dropCapsule(x,y,forceType){
   }
   const def = type==='shrink' ? {id:'shrink',label:'▼',color:'#ff2233',name:'Shrink!'} : POWERS.find(p=>p.id===type);
   G.capsules.push({x,y,vy:150,type:def.id,label:def.label,color:def.color,name:def.name,t:0});
+  sfx(def.id==='shrink' ? 'dropBad' : 'drop'); /* v28: capsule-drop cue */
 }
 function applyPower(type){
   sfx('power');
+  if(type!=='shrink') duckMusic(false); /* v28: power-up catches duck the music too */
   switch(type){
     case 'wide':   G.powers.wide=16; break;
     case 'fire':   G.powers.fire=10; break;
@@ -2729,7 +2735,7 @@ function toggleSfx(){
   initAudio();
   sfxMuted=!sfxMuted;
   store.set('bbi_sfx_muted',sfxMuted);
-  if(sfxGain) sfxGain.gain.value=sfxMuted?0:0.55;
+  if(sfxGain) sfxGain.gain.value=sfxMuted?0:0.82;
   refreshToggleButtons();
   if(!sfxMuted) sfx('power');
 }
