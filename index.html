@@ -163,6 +163,12 @@
   .caprow{display:flex;flex-wrap:wrap;gap:7px 12px;justify-content:center;margin-top:2px}
   .cap{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#c6d2fb}
   .cap i{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:19px;padding:0 6px;border-radius:9px;font-style:normal;font-weight:900;font-size:11px;color:#10142e}
+  /* v30: Daily goal strip under the HUD (segments fill as levels clear) */
+  #dailyGoal{display:flex;gap:8px;align-items:center;justify-content:center;padding:3px 10px 5px;font-size:12px;font-weight:800;letter-spacing:.4px;color:#ffd75e;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  #dailyGoal::-webkit-scrollbar{display:none}
+  #dailyGoal .seg{display:inline-block;width:26px;height:7px;border-radius:4px;background:#2c3a6e;vertical-align:middle}
+  #dailyGoal .seg.on{background:#ffd75e;box-shadow:0 0 8px rgba(255,215,94,.6)}
+  .dcard{line-height:1.55}
   /* ---------- First-encounter cue pill (v15) ---------- */
   #cuePill{
     position:absolute;left:50%;bottom:19%;transform:translate(-50%,8px);z-index:6;
@@ -188,6 +194,7 @@
     <div class="stat" style="text-align:right"><small id="livesLabel">Lives</small><div id="hudLives">♥♥♥</div></div>
     <button class="iconbtn" id="pauseBtn" aria-label="Pause">❚❚</button>
   </div>
+  <div id="dailyGoal" style="display:none"></div>
 
   <div id="legend" aria-label="Brick legend: red bomb bricks chain-explode, gold gem bricks are worth 300, teal regen bricks grow back, numbered bricks take that many hits, steel bricks are unbreakable">
     <span class="lg"><i class="lg-bomb">●</i> Bomb explodes</span>
@@ -208,7 +215,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v29</div>
+        <div class="buildstamp">BUILD v30</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -291,6 +298,10 @@
           <p><b>FEVER:</b> every brick adds +7. The meter drains when idle — fill it with 15 bricks for 8 seconds of double points.</p>
           <p><b>COMBO:</b> +1 per brick. Score ×2 at 4, ×3 at 8, ×4 at 12, ×5 at 16 — doubled again during FEVER. The combo resets when the ball touches the paddle, when you lose a ball, or when a level clears.</p>
         </div>
+        <div class="panel" id="dailyPauseCard" style="text-align:left;display:none">
+          <h2>Today's Daily</h2>
+          <div id="dailyPauseBody"></div>
+        </div>
         <div class="studio">East County Creative Studio</div>
       </div>
     </div>
@@ -331,7 +342,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v29). Canvas graphics + procedural
+   Single-file static build (BUILD v30). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -360,6 +371,51 @@ function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCod
 const fmt = n => Math.floor(n).toLocaleString('en-US');
 function localDateStr(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
+/* ---------------- Daily Challenge (v30) ---------------- */
+/* Weekday twists, date-derived so every player gets the same twist
+   on the same day. Sunday = Fireball Start, Monday = Wide Paddle,
+   Tuesday = Double Gems, Wednesday = Slow Ball, Thursday = Extra
+   Life, Friday = Double Points, Saturday = Power-Up Party. */
+const DAILY_TWISTS = [
+  {id:'fire',   name:'Fireball Start',  blurb:'the run starts with Fireball active'},
+  {id:'wide',   name:'Wide Paddle',     blurb:'paddle 25% wider all run'},
+  {id:'gems',   name:'Double Gems',     blurb:'gem bricks pay double'},
+  {id:'slow',   name:'Slow Ball',       blurb:'ball 15% slower all run'},
+  {id:'life',   name:'Extra Life',      blurb:'3 lives instead of 2'},
+  {id:'points', name:'Double Points',   blurb:'every point doubled'},
+  {id:'party',  name:'Power-Up Party',  blurb:'capsules drop twice as often'}
+];
+function dailyTwist(date){ return DAILY_TWISTS[(date||new Date()).getDay()]; }
+function dailyTwistId(date){ return dailyTwist(date).id; }
+/* Detail card: today's date, goal, twist by name + blurb, lives,
+   today's best, streak. Shown on the Daily row and the pause screen. */
+function dailyCardHTML(){
+  const today=new Date();
+  const tw=dailyTwist(today);
+  const d=store.get('bbi_daily',{date:'',best:0,streak:0,last:''});
+  const dateStr=today.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  const lives=tw.id==='life'?3:2;
+  const best=(d.date===localDateStr()&&d.best>0)?' · Today’s best '+fmt(d.best):'';
+  const streak=d.streak>0?' · '+d.streak+'-day streak':'';
+  return dateStr+' · Goal: clear 3 levels<br>Twist: '+tw.name+' — '+tw.blurb+'<br>'+lives+' lives'+best+streak;
+}
+/* Banking a Daily goal completion. The streak counts consecutive days
+   the goal was cleared — not days merely played — and a same-day
+   replay completion banks nothing new. Returns {streak, first}. */
+function bankDailyCompletion(){
+  const today=localDateStr();
+  const yest=localDateStr(new Date(Date.now()-864e5));
+  const d=store.get('bbi_daily',{date:'',best:0,streak:0,last:''});
+  let first=false;
+  if(d.last!==today){
+    d.streak = d.last===yest ? d.streak+1 : 1;
+    d.last=today; first=true;
+  }
+  if(d.date!==today){ d.date=today; d.best=0; }
+  store.set('bbi_daily',d);
+  return {streak:d.streak, first};
+}
+
 /* ---------------- storage ---------------- */
 const store = {
   get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
@@ -367,7 +423,7 @@ const store = {
 };
 const MODES = [
   {id:'infinity', name:'Infinity',        color:'#37e6ff', desc:'Endless levels. A Boss Brick every 5.'},
-  {id:'daily',    name:'Daily Challenge', color:'#ffd75e', desc:'One seeded gauntlet per day. 2 lives.'},
+  {id:'daily',    name:'Daily Challenge', color:'#ffd75e', desc:'One seeded gauntlet per day. Goal: clear 3 levels.'},
   {id:'rising',   name:'Rising Numbers',  color:'#ff4fd8', desc:'Numbered rows descend. Hold the line. The number is hits left and climbs +1 while a brick goes unhit — Fireball burns 10 off it.'},
   {id:'blitz',    name:'Blitz',           color:'#ff8a3d', desc:'3:00 score attack. +8s a level, −5s a ball.'},
   {id:'bossrush', name:'Boss Rush',       color:'#ff4757', desc:'Five bosses back-to-back, then meaner.'},
@@ -440,6 +496,7 @@ function loadSavedRun(){
       paddle:{x:W/2,w:92,stun:0,shrink:0},
       powers:{wide:0,fire:0,laser:0,slow:0,magnet:0,shield:0},
       laserCd:0, dropTimer:0, rowsDropped:0, waveDrops:0, dailySeed:hashStr(localDateStr()),
+      twist: g.mode==='daily'?dailyTwistId():null, dailyDone:false, dailyStreak:0,
       over:false, startedAt:Date.now(), ballsLost:0, bricksBroken:0, pending:null
     };
     const restored = Object.assign(base, g, {
@@ -1161,18 +1218,22 @@ for(let i=0;i<70;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.ran
 
 function newGame(mode){
   const dailySeed = hashStr(localDateStr());
+  const twist = mode==='daily' ? dailyTwistId() : null;
   G = {
-    mode, score:0, lives: mode==='daily'?2:3, level:1, wave:1, cycle:1, bossIdx:0,
+    mode, score:0, lives: mode==='daily' ? (twist==='life'?3:2) : 3, level:1, wave:1, cycle:1, bossIdx:0,
     time:0, levelTime:0, blitzTime:180, combo:0, bestCombo:0,
     fever:0, feverTime:0, bricks:[], balls:[], capsules:[], orbs:[], bolts:[],
     particles:[], floaters:[], boss:null, shake:0, flash:0,
     paddle:{x:W/2, w:92, stun:0, shrink:0},
     powers:{wide:0,fire:0,laser:0,slow:0,magnet:0,shield:0},
     laserCd:0, dropTimer:0, rowsDropped:0, waveDrops:0, dailySeed,
-    over:false, startedAt:Date.now(), ballsLost:0, bricksBroken:0
+    over:false, startedAt:Date.now(), ballsLost:0, bricksBroken:0, twist, dailyDone:false, dailyStreak:0
   };
   Music.intensity = 1;
   setupLevel(1, true);
+  /* v30: Sunday's twist — the run starts with Fireball active for
+     its standard 8 seconds. */
+  if(twist==='fire') G.powers.fire=8;
   updateHUD();
 }
 function ballSpeed(){
@@ -1181,7 +1242,8 @@ function ballSpeed(){
   const base = 345 + (G.level-1)*17 + Math.min(95, G.levelTime*1.9);
   const waveBoost = G.mode==='rising' ? (G.wave-1)*14 : 0;
   const cycleBoost = G.mode==='bossrush' ? (G.cycle-1)*26 : 0;
-  return Math.min(880, (base + waveBoost + cycleBoost) * Math.min(1.22, H/720));
+  const sp = Math.min(880, (base + waveBoost + cycleBoost) * Math.min(1.22, H/720));
+  return G.twist==='slow' ? sp*0.85 : sp; /* v30: Wednesday's twist — ball 15% slower (Daily only) */
 }
 function paddleBaseWidth(){
   if(G.mode==='zen') return 108;
@@ -1189,6 +1251,7 @@ function paddleBaseWidth(){
 }
 function paddleWidth(){
   let w = paddleBaseWidth();
+  if(G.twist==='wide') w *= 1.25; /* v30: Monday's twist — paddle 25% wider (Daily only) */
   if(G.powers.wide>0) w *= 1.55;
   if(G.paddle.shrink>0) w *= 0.58;
   return w;
@@ -1230,7 +1293,60 @@ function makeBrick(col,row,opts){
     regenT:0, alive:true, hitFlash:0, born:0
   };
 }
+/* v30: Daily generator — exact port of the main game's buildLevel.
+   Seed "brick-blitz-<local date>-level-<level>", eff = level+2,
+   rows = min(5+ceil(eff/2), 10). The pattern is the FIRST seeded draw;
+   per cell, row-major: include test (no draw), then (pattern 0 only,
+   eff>1) a 4% skip draw, then one roll for the type. Type odds are
+   eff-based; armored HP climbs a ladder with draws only when the eff
+   thresholds are met. The static file's 'gold' type IS the main
+   game's gem brick (300 points) — no new kind is invented.
+   makeBrick's Math.random() calls (id/phase) never touch this stream. */
+function genDailyBricks(level){
+  const rng = mulberry32(hashStr('brick-blitz-'+localDateStr()+'-level-'+level));
+  const eff = level+2;
+  const rows = Math.min(5+Math.ceil(eff/2), 10);
+  const pattern = Math.floor(rng()*8);
+  const steelP = Math.min(0.03+eff*0.013, 0.17);
+  const bombP = 0.055, regenP = 0.06, gemP = 0.03;
+  const armorP = Math.min(0.1+eff*0.035, 0.45);
+  const bricks=[];
+  const palette = holiday?XMAS_COLORS:ROW_COLORS;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<COLS;c++){
+      let include=true;
+      if(pattern===0) include=true;
+      else if(pattern===1) include=(r+c)%4!==0;
+      else if(pattern===2) include=c>=Math.floor(r/2) && c<COLS-Math.floor(r/2);
+      else if(pattern===3) include=c%3!==2 || r%3===0;
+      else if(pattern===4) include=Math.abs(c-3.5)+Math.abs(r-(rows-1)/2)<rows*0.78;
+      else if(pattern===5) include=(r+c)%2===0 || r===0;
+      else if(pattern===6) include=r===0||r===rows-1||c===0||c===COLS-1||(r+c)%3===0;
+      else include=(c+r*2)%5!==4;
+      if(!include) continue;
+      if(pattern===0 && eff>1 && rng()<0.04) continue;
+      const roll=rng();
+      let type='normal', hp=1;
+      if(roll<steelP){ type='steel'; hp=Infinity; }
+      else if(roll<steelP+bombP){ type='bomb'; hp=1; }
+      else if(roll<steelP+bombP+regenP){ type='regen'; hp=1; }
+      else if(roll<steelP+bombP+regenP+gemP){ type='gold'; hp=1; }
+      else if(roll<steelP+bombP+regenP+gemP+armorP){
+        type='armored';
+        hp = eff>=9 && rng()<0.4 ? 5 : eff>=6 && rng()<0.45 ? 4 : eff>=4 && rng()<0.5 ? 3 : 2;
+      }
+      bricks.push(makeBrick(c,r,{type,hp,color:palette[r%palette.length]}));
+    }
+  }
+  /* All-steel fallback (main game): a field of nothing but steel
+     becomes normal bricks. The column guard runs next, in setupLevel. */
+  if(bricks.length && bricks.every(b=>b.type==='steel')){
+    for(const b of bricks){ b.type='normal'; b.hp=1; b.maxHp=1; }
+  }
+  return bricks;
+}
 function genBricks(level){
+  if(G.mode==='daily') return genDailyBricks(level);
   const rng = levelRng(level);
   const zen = G.mode==='zen';
   const rows = zen ? 5 : G.mode==='blitz' ? Math.min(7, 4 + Math.floor((level-1)/2)) : Math.min(9, 5 + Math.floor((level-1)/2));
@@ -1514,7 +1630,7 @@ function checkFirstEncounters(){
 
 /* ---------------- scoring / effects ---------------- */
 function addScore(base, x, y){
-  const mult = (G.feverTime>0?2:1) * Math.min(5, 1+Math.floor(G.combo/4)); /* v29: stepped combo (main game) */
+  const mult = (G.feverTime>0?2:1) * Math.min(5, 1+Math.floor(G.combo/4)) * (G.twist==='points'?2:1); /* v29: stepped combo (main game); v30: Friday's twist doubles every point (Daily only) */
   const pts = Math.round(base*mult);
   G.score += pts;
   if(x!=null) floater(x,y,'+'+fmt(pts), G.feverTime>0?'#ffd75e':'#cfe0ff');
@@ -1558,7 +1674,7 @@ function dropCapsule(x,y,forceType){
     const stingy = G.mode==='zen' ? 0.16 : Math.max(0.09, dropBase - G.level*0.006 - (G.mode==='bossrush'?(G.cycle-1)*0.01:0)) + (G.feverTime>0 ? 0.05 : 0);
     const roll = Math.random();
     if(roll < 0.035 && G.mode!=='zen'){ type='shrink'; }
-    else if(roll < 0.035+stingy){
+    else if(roll < 0.035+stingy*(G.twist==='party'?2:1)){ /* v30: Saturday's twist — capsules drop twice as often (Daily only) */
       const pool = POWERS.filter(p=> p.id!=='life' || (G.mode!=='zen' && G.mode!=='blitz' && G.lives<5));
       type = pool[Math.floor(Math.random()*pool.length)].id;
     } else return;
@@ -1622,7 +1738,7 @@ function damageBrick(b, dmg, chain){
   G.bricksBroken++; G.combo++; G.bestCombo=Math.max(G.bestCombo,G.combo);
   const c = brickCenter(b);
   let base = 50 + (b.maxHp-1)*30;
-  if(b.type==='gold'){ base=300; addFever(16); }
+  if(b.type==='gold'){ base=G.twist==='gems'?600:300; addFever(16); } /* v30: Tuesday's twist — gem bricks pay double (Daily only) */
   else if(b.type==='number'){ base = 25 + shownValue*6; }
   else if(b.type==='bomb'){ base=80; }
   addScore(base,c.x,c.y);
@@ -1706,6 +1822,14 @@ function levelCleared(){
   G.pending={t:0.9, action:'level', level:G.level+1};
   G.balls=[]; G.capsules=[]; G.orbs=[];
   showBanner('Level '+G.level+' clear!','');
+  /* v30: clearing Daily level 3 banks the day. The run then continues
+     endless for score; the streak counts consecutive goal completions,
+     once per day — a same-day replay banks nothing new. */
+  if(G.mode==='daily' && G.level===3){
+    const banked=bankDailyCompletion();
+    G.dailyDone=true; G.dailyStreak=banked.streak;
+    showBanner('DAILY COMPLETE', banked.first ? 'Day banked · '+banked.streak+'-day streak' : 'Already banked today · '+banked.streak+'-day streak');
+  }
   updateHUD();
 }
 
@@ -2136,17 +2260,15 @@ function endGame(title){
   const wasBest = saveScore(G.mode,G.score,detail);
   let dailyNote='';
   if(G.mode==='daily'){
+    /* v30: the streak counts consecutive goal completions only, and
+       is banked in levelCleared when level 3 falls — merely playing
+       (or losing) a Daily no longer extends it. */
     const today=localDateStr();
-    const yest=localDateStr(new Date(Date.now()-864e5));
     const d=store.get('bbi_daily',{date:'',best:0,streak:0,last:''});
-    if(d.last!==today){
-      d.streak = d.last===yest ? d.streak+1 : 1;
-      d.last=today;
-    }
     if(d.date!==today){ d.date=today; d.best=0; }
     d.best=Math.max(d.best,G.score);
     store.set('bbi_daily',d);
-    dailyNote='Today’s best '+fmt(d.best)+' · '+d.streak+'-day streak';
+    dailyNote='Today’s best '+fmt(d.best)+' · '+d.streak+'-day streak'+(G.dailyDone?' · Daily complete ✓':'');
   }
   $('endTitle').textContent = title||'Game Over';
   $('endSub').textContent = modeById(G.mode).name+' · '+detail+(dailyNote?' · '+dailyNote:'');
@@ -2658,6 +2780,23 @@ function updateHUD(){
     $('livesLabel').textContent='Lives';
     $('hudLives').textContent='♥'.repeat(Math.max(0,G.lives))||'—'; $('hudLives').style.color='';
   }
+  /* v30: Daily goal strip — progress toward clearing 3 levels, plus
+     today's twist. After the goal is banked it reads DAILY COMPLETE. */
+  const dg=$('dailyGoal');
+  if(G.mode==='daily'){
+    const tw=dailyTwist();
+    dg.style.display='';
+    if(G.dailyDone){
+      dg.innerHTML='DAILY COMPLETE ✓ · '+G.dailyStreak+'-day streak';
+    } else {
+      const done=Math.min(G.level-1,3);
+      let segs='';
+      for(let i=0;i<3;i++) segs+='<span class="seg'+(i<done?' on':'')+'"></span>';
+      dg.innerHTML='DAILY GOAL · LEVEL '+Math.min(G.level,3)+' OF 3 '+segs+' · Twist: '+tw.name;
+    }
+  } else {
+    dg.style.display='none';
+  }
 }
 function showOverlay(id){
   for(const o of ['menuOv','pauseOv','endOv']) $(o).classList.toggle('show',o===id);
@@ -2685,7 +2824,7 @@ function refreshMenu(){
     btn.className='mode'+(m.id===selectedMode?' sel':'');
     const best=bestOf(m.id);
     let extra='';
-    if(m.id==='daily'){ const di=dailyInfo(); if(di) extra='<div class="mbest">'+di+'</div>'; }
+    if(m.id==='daily'){ extra='<div class="mbest dcard">'+dailyCardHTML()+'</div>'; } /* v30: full Daily detail card on the row */
     btn.innerHTML='<div class="mname"><span class="dot" style="background:'+m.color+';color:'+m.color+'"></span>'+m.name+'</div>'+
       '<div class="mdesc">'+m.desc+'</div>'+
       (best>0?'<div class="mbest">Best '+fmt(best)+'</div>':'')+extra;
@@ -2788,6 +2927,7 @@ function startGame(mode){
   Music.setContext(mode==='zen'?'zen':(G.boss?'boss':'game'));
   if(mode==='bossrush') showBanner(BOSS_TYPES[0].name,'Boss 1 of 5');
   else if(mode==='rising') showBanner('Rising Numbers','Wave 1');
+  else if(mode==='daily'){ const tw=dailyTwist(); showBanner(tw.name.toUpperCase()+'!', tw.blurb); } /* v30: the day's twist, announced at the start */
   else showBanner('Level 1', modeById(mode).name);
   updateHUD();
 }
@@ -2799,6 +2939,10 @@ function pauseGame(){
   $('pauseSub').textContent=modeById(G.mode).name+' · Score '+fmt(G.score)+
     (G.mode==='zen'?' · Level '+G.level:'');
   $('finishBtn').style.display=G.mode==='zen'?'':'none';
+  /* v30: Today's Daily detail card on the pause screen. */
+  const dpc=$('dailyPauseCard');
+  if(G.mode==='daily'){ dpc.style.display=''; $('dailyPauseBody').innerHTML=dailyCardHTML(); }
+  else dpc.style.display='none';
   showOverlay('pauseOv');
 }
 function resumeGame(){
@@ -2814,6 +2958,7 @@ function toMenu(){
   Music.setContext('menu');
   refreshMenu();
   $('scoreVal').textContent='0'; $('midVal').textContent='—'; $('hudLives').textContent='♥♥♥';
+  $('dailyGoal').style.display='none';
 }
 
 /* ---------------- input ---------------- */
