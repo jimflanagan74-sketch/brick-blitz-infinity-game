@@ -20,6 +20,24 @@
   }
   body.xmas{background:#04140d}
   #app{display:flex;flex-direction:column;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - env(safe-area-inset-top,0px));max-width:620px;margin:0 auto}
+  /* v32: no text on the game screen may ever be selected — a long-press
+     or drag starting on the HUD, the Now Playing line, a button or an
+     overlay used to let iOS pop the Copy/Paste callout mid-rally.
+     Selection and the long-press callout are off for the whole app
+     root, and re-enabled only where text must be editable (a text
+     field for score entry, if one is ever added). The volume slider
+     is a range input, not text, so it is unaffected. */
+  #app{
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+  }
+  #app input[type="text"],
+  #app textarea{
+    -webkit-user-select:text;
+    user-select:text;
+    -webkit-touch-callout:default;
+  }
   /* ---------- HUD ---------- */
   #hud{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;min-height:48px}
   #hud .stat{line-height:1.05;min-width:0}
@@ -215,7 +233,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v31</div>
+        <div class="buildstamp">BUILD v32</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -342,7 +360,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v31). Canvas graphics + procedural
+   Single-file static build (BUILD v32). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -3058,6 +3076,28 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{ keys[e.code]=false; });
 document.addEventListener('pointerdown',()=>initAudio(),{once:false});
+/* v32: no more text selection. Kill the long-press context menu
+   everywhere in the game UI — except inside a text field, where the
+   paste menu belongs to the field — and clear any selection that still
+   forms inside the game UI (a long-press iOS gesture can beat the CSS
+   on some elements). A selection inside a text field is left alone, and
+   the volume slider is a range input, not text, so it is unaffected.
+   Selection hardening only — no gameplay, audio, scoring or mode changes. */
+$('app').addEventListener('contextmenu',e=>{
+  const t=e.target;
+  if(t&&t.closest&&t.closest('input, textarea')) return;
+  e.preventDefault();
+});
+document.addEventListener('selectionchange',()=>{
+  const sel=window.getSelection();
+  if(!sel||sel.isCollapsed) return;
+  const anchor=sel.anchorNode;
+  if(!anchor) return;
+  const el=anchor instanceof Element?anchor:anchor.parentElement;
+  if(!el) return;
+  if(el.closest('input, textarea')) return;
+  if($('app').contains(el)) sel.removeAllRanges();
+});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){ saveSavedRun(); pauseGame(); }
 });
