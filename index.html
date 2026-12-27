@@ -215,7 +215,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v30</div>
+        <div class="buildstamp">BUILD v31</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -342,7 +342,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v30). Canvas graphics + procedural
+   Single-file static build (BUILD v31). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -779,6 +779,9 @@ const Music = {
   }
 };
 function updateNowPlaying(){
+  /* v31: a zero music volume must be impossible to miss — say so in the
+     Now Playing line instead of showing the track title. */
+  if(musicVol===0){ $('npTitle').textContent='Music volume is off — drag the slider to turn it back up'; return; }
   $('npTitle').textContent = Music.track ? Music.track.title : 'Tap anywhere to start the music';
 }
 function initAudio(){
@@ -2874,11 +2877,14 @@ function refreshToggleButtons(){
   for(const id of ['treeBtn','treeBtn2','treeBtn3']){
     const el=$(id); if(el) el.classList.toggle('off',!holiday);
   }
+  /* v31: volume at zero shows the same 'off' state as muted, so a stray
+     drag to zero can never hide silently. */
+  const musicOff = musicMuted || musicVol===0;
   for(const id of ['musicBtn','musicBtn2']){
-    const el=$(id); el.classList.toggle('off',musicMuted);
-    el.textContent=musicMuted?'♪ Music off':'♪ Music on';
+    const el=$(id); el.classList.toggle('off',musicOff);
+    el.textContent=musicOff?'♪ Music off':'♪ Music on';
   }
-  const m3=$('musicBtn3'); if(m3) m3.classList.toggle('off',musicMuted);
+  const m3=$('musicBtn3'); if(m3) m3.classList.toggle('off',musicOff);
   for(const id of ['sfxBtn','sfxBtn2']){
     const el=$(id); el.classList.toggle('off',sfxMuted);
     el.textContent=sfxMuted?'🔔 Sounds off':'🔔 Sounds on';
@@ -2905,6 +2911,7 @@ function toggleMusic(){
   store.set('bbi_music_muted',musicMuted);
   applyMusicGain();
   refreshToggleButtons();
+  updateNowPlaying();
 }
 function toggleSfx(){
   initAudio();
@@ -3078,6 +3085,8 @@ volSlider.addEventListener('input',()=>{
   store.set('bbi_music_vol',musicVol);
   initAudio();
   applyMusicGain();
+  refreshToggleButtons();
+  updateNowPlaying();
 });
 
 /* ---------------- sizing & main loop ---------------- */
