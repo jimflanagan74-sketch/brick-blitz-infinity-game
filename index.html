@@ -159,6 +159,10 @@
   #legend .lg-arm{color:#c6d2fb}
   #legend .lg-steel{color:#8fa3d9}
   body.xmas #legend{color:#cdeed9}
+  /* v29: launch-screen capsule legend pills, matching the in-game capsules */
+  .caprow{display:flex;flex-wrap:wrap;gap:7px 12px;justify-content:center;margin-top:2px}
+  .cap{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#c6d2fb}
+  .cap i{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:19px;padding:0 6px;border-radius:9px;font-style:normal;font-weight:900;font-size:11px;color:#10142e}
   /* ---------- First-encounter cue pill (v15) ---------- */
   #cuePill{
     position:absolute;left:50%;bottom:19%;transform:translate(-50%,8px);z-index:6;
@@ -204,7 +208,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v28</div>
+        <div class="buildstamp">BUILD v29</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -242,8 +246,25 @@
 
         <div class="panel">
           <h2>How to play</h2>
-          <p>Drag anywhere to move the paddle — your finger doesn't need to be on it — or use ← → / A D. Tap or press Space to launch the ball. Catch falling capsules for power-ups — dodge the red ones. Fill the fever meter to double your points, and keep breaking bricks to build your combo.</p>
+          <p>Drag anywhere to move the paddle — your finger doesn't need to be on it — or use ← → / A D. Tap or press Space to launch the ball. Catch falling capsules for power-ups — dodge the red ones.</p>
+          <p><b>FEVER:</b> every brick adds +7. The meter drains when idle — fill it with 15 bricks for 8 seconds of double points.</p>
+          <p><b>COMBO:</b> +1 per brick. Score ×2 at 4, ×3 at 8, ×4 at 12, ×5 at 16 — doubled again during FEVER. The combo resets when the ball touches the paddle, when you lose a ball, or when a level clears.</p>
           <p>Press <b>T</b> or the ⏭ button to skip to the next track. <b>P</b> pauses.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Capsules</h2>
+          <div class="caprow">
+            <span class="cap"><i style="background:#ffd75e">♥ 1UP</i> Extra life</span>
+            <span class="cap"><i style="background:#ff2233;color:#fff">▼</i> Shrinks paddle — dodge!</span>
+            <span class="cap"><i style="background:#37e6ff">W</i> Wide paddle</span>
+            <span class="cap"><i style="background:#ff4fd8">×3</i> Multi-ball</span>
+            <span class="cap"><i style="background:#ff8a3d">F</i> Fireball</span>
+            <span class="cap"><i style="background:#ffd75e">L</i> Lasers</span>
+            <span class="cap"><i style="background:#7c6cff">S</i> Slow-mo</span>
+            <span class="cap"><i style="background:#2ee6a8">M</i> Magnet</span>
+            <span class="cap"><i style="background:#4dff88">⛨</i> Shield</span>
+          </div>
         </div>
         <div class="hint">Best scores and your top 5 in each mode are saved on this device.</div>
       </div>
@@ -264,6 +285,11 @@
           <button class="iconbtn" id="treeBtn2">🎄 Holiday</button>
           <button class="iconbtn" id="musicBtn2">♪ Music</button>
           <button class="iconbtn" id="sfxBtn2">🔔 Sounds</button>
+        </div>
+        <div class="panel" style="text-align:left">
+          <h2>How to play</h2>
+          <p><b>FEVER:</b> every brick adds +7. The meter drains when idle — fill it with 15 bricks for 8 seconds of double points.</p>
+          <p><b>COMBO:</b> +1 per brick. Score ×2 at 4, ×3 at 8, ×4 at 12, ×5 at 16 — doubled again during FEVER. The combo resets when the ball touches the paddle, when you lose a ball, or when a level clears.</p>
         </div>
         <div class="studio">East County Creative Studio</div>
       </div>
@@ -305,7 +331,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v28). Canvas graphics + procedural
+   Single-file static build (BUILD v29). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
@@ -1113,7 +1139,7 @@ const POWERS = [
   {id:'fire',   label:'F',  color:'#ff8a3d', name:'Fireball'},
   {id:'laser',  label:'L',  color:'#ffd75e', name:'Lasers'},
   {id:'slow',   label:'S',  color:'#7c6cff', name:'Slow-mo'},
-  {id:'life',   label:'♥',  color:'#ff5d7e', name:'Extra life'},
+  {id:'life',   label:'♥ 1UP', color:'#ffd75e', name:'Extra life'}, /* v29: gold 1UP capsule */
   {id:'magnet', label:'M',  color:'#2ee6a8', name:'Magnet paddle'},
   {id:'shield', label:'⛨',  color:'#4dff88', name:'Shield barrier'}
 ];
@@ -1488,7 +1514,7 @@ function checkFirstEncounters(){
 
 /* ---------------- scoring / effects ---------------- */
 function addScore(base, x, y){
-  const mult = (G.feverTime>0?2:1) * (1 + Math.min(G.combo,40)*0.05);
+  const mult = (G.feverTime>0?2:1) * Math.min(5, 1+Math.floor(G.combo/4)); /* v29: stepped combo (main game) */
   const pts = Math.round(base*mult);
   G.score += pts;
   if(x!=null) floater(x,y,'+'+fmt(pts), G.feverTime>0?'#ffd75e':'#cfe0ff');
@@ -1513,7 +1539,7 @@ function addFever(n){
   if(G.feverTime>0) return;
   G.fever = clamp(G.fever+n,0,100);
   if(G.fever>=100){
-    G.fever=0; G.feverTime=9;
+    G.fever=0; G.feverTime=8; /* v29: FEVER runs exactly 8s (main game) */
     floater(W/2,H*0.42,'FEVER! Double points','#ffd75e');
     sfx('fever');
   }
@@ -1600,7 +1626,7 @@ function damageBrick(b, dmg, chain){
   else if(b.type==='number'){ base = 25 + shownValue*6; }
   else if(b.type==='bomb'){ base=80; }
   addScore(base,c.x,c.y);
-  addFever(b.type==='gold'?0:4.5);
+  addFever(b.type==='gold'?0:7); /* v29: +7 FEVER per brick (main game) — 15 bricks fill the meter */
   burst(c.x,c.y,b.color,b.type==='gold'?22:13,210);
   sfx('brick',G.combo);
   /* Regen bricks come back only while a regular brick still stands,
@@ -1674,6 +1700,7 @@ function remainingBricks(){
 }
 function levelCleared(){
   sfx('clear');
+  G.combo=0; /* v29: combo resets on level clear (main game) */
   if(G.mode==='blitz'){ G.blitzTime+=8; floater(W/2,H*0.4,'+8 seconds','#2ee6a8'); }
   addScore(250 + G.level*25);
   G.pending={t:0.9, action:'level', level:G.level+1};
@@ -1704,7 +1731,7 @@ function update(dt){
   for(const k in G.powers) G.powers[k]=Math.max(0,G.powers[k]-dt);
   G.paddle.shrink=Math.max(0,G.paddle.shrink-dt);
   G.paddle.stun=Math.max(0,G.paddle.stun-dt);
-  if(G.feverTime>0) G.feverTime-=dt; else G.fever=Math.max(0,G.fever-dt*1.1);
+  if(G.feverTime>0) G.feverTime-=dt; else G.fever=Math.max(0,G.fever-dt*3.5); /* v29: meter drains 3.5/s when idle (main game) */
   if(G.mode==='blitz'){
     G.blitzTime-=dt;
     if(G.blitzTime<=0){ G.blitzTime=0; endGame('Time!'); return; }
@@ -1858,6 +1885,7 @@ function collideBall(ball){
   const pw=paddleWidth();
   if(ball.vy>0 && ball.y+r>=PADDLE_Y && ball.y-r<PADDLE_Y+16 &&
      Math.abs(ball.x-G.paddle.x)<=pw/2+r*0.6){
+    G.combo=0; /* v29: combo resets when the ball touches the paddle (main game) */
     if(G.powers.magnet>0){
       ball.magnet=true; ball.magnetOffset=clamp(ball.x-G.paddle.x,-pw/2+8,pw/2-8);
       ball.vx=0; ball.vy=0; ball.contacts=[]; sfx('paddle');
@@ -1932,7 +1960,7 @@ function updateCapsules(dt){
   const pw=paddleWidth();
   for(const c of G.capsules){
     c.t+=dt; c.y+=c.vy*dt; c.x+=Math.sin(c.t*3)*14*dt;
-    if(c.y+11>=PADDLE_Y && c.y<PADDLE_Y+20 && Math.abs(c.x-G.paddle.x)<=pw/2+13){
+    if(c.y+(c.type==='life'?13:11)>=PADDLE_Y && c.y<PADDLE_Y+20 && Math.abs(c.x-G.paddle.x)<=pw/2+(c.type==='life'?28:13)){ /* v29: catch zone follows the larger 1UP capsule */
       c.dead=true; applyPower(c.type);
     }
     if(c.y>H+20) c.dead=true;
@@ -2471,9 +2499,15 @@ function draw(t){
     /* capsules */
     for(const c of G.capsules){
       ctx.save();
-      ctx.shadowColor=c.color; ctx.shadowBlur=13;
+      const isLife=c.type==='life';
+      /* v29: the extra-life capsule is a larger gold capsule with a
+         filled heart + '1UP' label and a pulsing glow, so it can't be
+         mistaken for the red shrink hazard. */
+      ctx.shadowColor=c.color;
+      ctx.shadowBlur=isLife?14+8*Math.sin(t*6):13;
       ctx.fillStyle=c.color;
-      rr(c.x-17,c.y-11,34,22,11); ctx.fill();
+      if(isLife) rr(c.x-28,c.y-13,56,26,13); else rr(c.x-17,c.y-11,34,22,11);
+      ctx.fill();
       ctx.shadowBlur=0;
       ctx.fillStyle=c.type==='shrink'?'#fff':'#10142e';
       ctx.font='900 13px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2560,7 +2594,7 @@ function drawFeverCombo(t){
   const bw=170,bx=14,by=58;
   ctx.save();
   ctx.fillStyle='rgba(255,255,255,.14)'; rr(bx,by,bw,9,4.5); ctx.fill();
-  const frac=G.feverTime>0?G.feverTime/9:G.fever/100;
+  const frac=G.feverTime>0?G.feverTime/8:G.fever/100; /* v29: 8s FEVER */
   if(frac>0){
     const grad=ctx.createLinearGradient(bx,0,bx+bw,0);
     grad.addColorStop(0,'#ff8a3d'); grad.addColorStop(1,'#ffd75e');
@@ -2571,7 +2605,9 @@ function drawFeverCombo(t){
   }
   ctx.font='800 10px system-ui'; ctx.textAlign='left';
   ctx.fillStyle=G.feverTime>0?'#ffd75e':'#93a7e8';
-  ctx.fillText(G.feverTime>0?'FEVER ×2':'FEVER',bx+2,by-4);
+  /* v29: visible FEVER label with fill %; while FEVER runs it shows
+     'FEVER ×2' with seconds remaining over the draining bar. */
+  ctx.fillText(G.feverTime>0?'FEVER ×2 · '+Math.ceil(G.feverTime)+'s':'FEVER '+Math.floor(G.fever)+'%',bx+2,by-4);
   if(G.combo>=3){
     ctx.textAlign='right';
     ctx.font='900 17px system-ui'; ctx.fillStyle='#ff8ae2';
