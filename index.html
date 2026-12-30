@@ -166,9 +166,17 @@
   .sheet .panel{text-align:left}
   @media (max-width:380px){ .mode .mname{font-size:14.5px} #hudScore{min-width:70px} }
   /* ---------- Legend row (v15) ---------- */
-  #legend{display:flex;gap:10px;align-items:center;justify-content:center;padding:2px 10px 4px;font-size:11px;color:#a9baf0;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-  #legend::-webkit-scrollbar{display:none}
-  #legend .lg{display:inline-flex;align-items:center;gap:4px;flex:none}
+  /* v33: legend wraps on narrow phones — the old single non-wrapping
+     row (white-space:nowrap + overflow-x:auto, hidden scrollbar) let
+     "Steel solid" sit clipped off the right edge on iPhone with nothing
+     showing it could be swiped. The row now wraps (flex-wrap, normal
+     white-space, visible overflow, tighter 8px column gap below the sm
+     breakpoint) and each item is nowrap/shrink-0 so it wraps as a whole
+     unit instead of splitting. At 390px it shows 3 + 2 centered lines;
+     wide screens keep the single centered row. Layout only. */
+  #legend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:center;padding:2px 10px 4px;font-size:11px;color:#a9baf0;white-space:normal;overflow:visible}
+  @media (min-width:640px){#legend{gap:4px 10px}}
+  #legend .lg{display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap}
   #legend .lg i{font-style:normal;font-weight:900}
   #legend .lg-bomb{color:#ff4757}
   #legend .lg-gem{color:#ffd75e}
@@ -233,7 +241,7 @@
         <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v32</div>
+        <div class="buildstamp">BUILD v33</div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -360,7 +368,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v32). Canvas graphics + procedural
+   Single-file static build (BUILD v33). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard.
    ================================================================ */
 const W = 480;
