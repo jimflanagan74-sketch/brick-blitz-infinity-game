@@ -18,7 +18,7 @@
     padding-top:env(safe-area-inset-top,0px);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  body.xmas{background:#04140d}
+  body.newyear{background:#0a0720}
   #app{display:flex;flex-direction:column;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - env(safe-area-inset-top,0px));max-width:620px;margin:0 auto}
   /* v32: no text on the game screen may ever be selected — a long-press
      or drag starting on the HUD, the Now Playing line, a button or an
@@ -42,7 +42,7 @@
   #hud{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;min-height:48px}
   #hud .stat{line-height:1.05;min-width:0}
   #hud .stat small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#8fa3d9}
-  body.xmas #hud .stat small{color:#9fd8b4}
+  body.newyear #hud .stat small{color:#d8c58a}
   #hud .stat b{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
   #hudScore{min-width:86px}
   #hudMid{flex:1;text-align:center}
@@ -55,42 +55,35 @@
   }
   .iconbtn:active{transform:scale(.96)}
   .iconbtn.off{opacity:.45}
-  body.xmas .iconbtn{border-color:#1e5c3a;background:#0a2a1a}
+  body.newyear .iconbtn{border-color:#8a6d1f;background:#1d1438}
   /* ---------- Stage ---------- */
   #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
   #game{touch-action:none;display:block;border-radius:14px;box-shadow:0 0 0 1px #232f63,0 18px 50px rgba(0,0,0,.65),0 0 42px rgba(64,90,255,.25)}
-  body.xmas #game{box-shadow:0 0 0 1px #1e5c3a,0 18px 50px rgba(0,0,0,.65),0 0 42px rgba(46,204,113,.22)}
+  body.newyear #game{box-shadow:0 0 0 1px #8a6d1f,0 18px 50px rgba(0,0,0,.65),0 0 42px rgba(245,158,11,.28)}
   /* ---------- Footer ---------- */
   #footer{display:flex;align-items:center;gap:8px;padding:6px 10px 10px;min-height:48px}
   #nowPlaying{flex:1;min-width:0;font-size:13px;color:#aebfff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #nowPlaying .note{color:#ffd75e;margin-right:5px}
-  body.xmas #nowPlaying{color:#b7e6c8}
+  body.newyear #nowPlaying{color:#f3dfae}
   /* ---------- Overlays ---------- */
   .overlay{
     position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
     background:rgba(5,6,18,.88);backdrop-filter:blur(6px);z-index:5;
     padding:14px 14px 26px;display:none;
   }
-  body.xmas .overlay{background:rgba(3,18,11,.9)}
+  body.newyear .overlay{background:rgba(10,7,32,.9)}
   .overlay.show{display:block}
   .wrap{max-width:520px;margin:0 auto}
-  #lights{display:none;height:52px;position:relative;margin:-4px -6px 2px}
-  body.xmas #lights{display:block}
-  #lights .bulb{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,0);animation:tw 1.6s ease-in-out infinite alternate}
-  #lights .wire{position:absolute;left:0;right:0;top:0;height:22px;border-bottom:2px solid rgba(20,80,45,.9);border-radius:0 0 50% 50%/0 0 100% 100%}
-  #lights .wire2{top:17px;opacity:.85}
-  @keyframes tw{from{opacity:.45;filter:brightness(.8)}to{opacity:1;filter:brightness(1.5)}}
-  @media (prefers-reduced-motion:reduce){#lights .bulb{animation:none}}
   h1.title{
     margin:2px 0 0;text-align:center;font-size:clamp(34px,9.5vw,52px);line-height:1.02;font-weight:900;letter-spacing:.01em;
     background:linear-gradient(92deg,#37e6ff,#7c6cff 45%,#ff4fd8);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 0 14px rgba(90,110,255,.45));
   }
-  body.xmas h1.title{background:linear-gradient(92deg,#2ee66b,#ffe9a8 48%,#ff4757);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(46,204,113,.4))}
+  body.newyear h1.title{background:linear-gradient(92deg,#facc15,#f59e0b 48%,#e879f9);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(245,158,11,.45))}
   .studio{text-align:center;color:#93a7e8;font-size:12px;letter-spacing:.32em;text-transform:uppercase;margin:8px 0 14px}
   .buildstamp{text-align:center;color:#aebfff;font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:.18em;margin:-8px 0 14px}
-  body.xmas .buildstamp{color:#b7e6c8}
+  body.newyear .buildstamp{color:#f3dfae}
   /* ---------- Resume-after-reload panel (v21) ---------- */
   #resumePanel{display:none;max-width:340px;margin:0 auto 14px;text-align:center;background:rgba(255,183,71,.10);border:1px solid rgba(255,215,94,.6);border-radius:16px;padding:12px 14px;box-shadow:0 0 20px rgba(251,191,36,.25)}
   #resumePanel.show{display:block}
@@ -103,19 +96,19 @@
   /* ---------- Fireball tag (v21) ---------- */
   #fireTag{position:absolute;left:50%;bottom:14.5%;transform:translate(-50%,8px);z-index:6;max-width:92%;padding:7px 14px;border-radius:999px;text-align:center;background:rgba(10,14,34,.94);border:1.5px solid #ff8a3d;color:#ffb35c;font-size:13px;font-weight:700;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;box-shadow:0 8px 26px rgba(0,0,0,.55);white-space:nowrap}
   #fireTag.show{opacity:1;transform:translate(-50%,0)}
-  body.xmas .studio{color:#a8dcbc}
+  body.newyear .studio{color:#fbbf24}
   .modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .mode{
     appearance:none;text-align:left;font-family:inherit;cursor:pointer;color:#eef2ff;
     background:linear-gradient(160deg,#141c44,#0b1029);border:1.5px solid #2a3870;border-radius:16px;padding:11px 12px 10px;min-height:86px;
   }
-  body.xmas .mode{background:linear-gradient(160deg,#0d3320,#071f13);border-color:#1e5c3a}
+  body.newyear .mode{background:linear-gradient(160deg,#221650,#0d0930);border-color:#8a6d1f}
   .mode .mname{font-weight:800;font-size:16px;display:flex;align-items:center;gap:7px}
   .mode .mdesc{font-size:12px;color:#a9baf0;line-height:1.35;margin-top:4px}
-  body.xmas .mode .mdesc{color:#b7e6c8}
+  body.newyear .mode .mdesc{color:#e6dcff}
   .mode .mbest{font-size:11px;color:#ffd75e;margin-top:6px;font-variant-numeric:tabular-nums}
   .mode.sel{border-color:#37e6ff;box-shadow:0 0 0 1px #37e6ff,0 0 18px rgba(55,230,255,.35)}
-  body.xmas .mode.sel{border-color:#ffd75e;box-shadow:0 0 0 1px #ffd75e,0 0 18px rgba(255,215,94,.35)}
+  body.newyear .mode.sel{border-color:#facc15;box-shadow:0 0 0 1px #facc15,0 0 18px rgba(250,204,21,.4)}
   .dot{width:10px;height:10px;border-radius:3px;flex:none;box-shadow:0 0 8px currentColor}
   #playBtn{
     display:block;width:100%;margin:14px 0 4px;padding:16px;border:0;border-radius:18px;cursor:pointer;
@@ -123,44 +116,44 @@
     background:linear-gradient(92deg,#2563ff,#7c3aed 55%,#ec4899);
     box-shadow:0 10px 28px rgba(99,70,255,.45);
   }
-  body.xmas #playBtn{background:linear-gradient(92deg,#159947,#0d7a38 45%,#c81e2b);box-shadow:0 10px 28px rgba(21,153,71,.4)}
+  body.newyear #playBtn{background:linear-gradient(92deg,#f59e0b,#d97706 45%,#c026d3);box-shadow:0 10px 28px rgba(245,158,11,.45)}
   #playBtn:active{transform:scale(.985)}
   .toggles{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
   .toggles .iconbtn{font-size:13px;height:42px;padding:0 14px;border-radius:999px}
   .panel{background:rgba(16,23,54,.75);border:1px solid #27336b;border-radius:16px;padding:13px 15px;margin-top:13px}
-  body.xmas .panel{background:rgba(9,42,26,.75);border-color:#1e5c3a}
+  body.newyear .panel{background:rgba(29,20,56,.78);border-color:#8a6d1f}
   .panel h2{margin:0 0 8px;font-size:16px}
   .panel p,.panel li{font-size:13.5px;line-height:1.5;color:#c6d2fb}
-  body.xmas .panel p,body.xmas .panel li{color:#cdeed9}
+  body.newyear .panel p,body.newyear .panel li{color:#e6dcff}
   .panel ul{margin:0;padding-left:18px}
   .panel p{margin:0 0 6px}
   details.panel summary{cursor:pointer;font-weight:800;font-size:16px;min-height:32px;display:flex;align-items:center}
   .trackcat{margin-top:10px}
   .trackcat h3{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8fa3d9}
-  body.xmas .trackcat h3{color:#9fd8b4}
+  body.newyear .trackcat h3{color:#d8c58a}
   .trackcat ol{margin:0;padding-left:22px;font-size:13.5px;line-height:1.55;color:#c6d2fb}
-  body.xmas .trackcat ol{color:#cdeed9}
+  body.newyear .trackcat ol{color:#e6dcff}
   table.scores{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
   table.scores td{padding:4px 2px;color:#c6d2fb}
-  body.xmas table.scores td{color:#cdeed9}
+  body.newyear table.scores td{color:#e6dcff}
   table.scores td.r{text-align:right;font-weight:700;color:#fff}
   .hint{text-align:center;color:#8fa3d9;font-size:12.5px;margin-top:14px;line-height:1.6}
-  body.xmas .hint{color:#9fd8b4}
+  body.newyear .hint{color:#d8c58a}
   /* pause / end */
   .sheet{max-width:420px;margin:9vh auto 0;text-align:center}
   .sheet h2.big{font-size:36px;margin:0 0 4px;font-weight:900}
   .sheet .finalScore{font-size:52px;font-weight:900;color:#ffd75e;font-variant-numeric:tabular-nums;line-height:1.1}
   .sheet .sub{color:#a9baf0;font-size:14px;margin:4px 0 10px}
-  body.xmas .sheet .sub{color:#b7e6c8}
+  body.newyear .sheet .sub{color:#e6dcff}
   .newbest{display:inline-block;background:#ffd75e;color:#3a2a00;font-weight:900;border-radius:999px;padding:4px 14px;font-size:13px;margin:6px 0}
   .btncol{display:flex;flex-direction:column;gap:9px;margin-top:16px}
   .btn{
     appearance:none;font-family:inherit;cursor:pointer;border-radius:14px;padding:14px;font-size:17px;font-weight:800;
     border:1.5px solid #2c3a6e;background:#141c44;color:#eef2ff;min-height:52px;
   }
-  body.xmas .btn{border-color:#1e5c3a;background:#0d3320}
+  body.newyear .btn{border-color:#8a6d1f;background:#221650}
   .btn.primary{background:linear-gradient(92deg,#2563ff,#7c3aed 55%,#ec4899);border:0;color:#fff}
-  body.xmas .btn.primary{background:linear-gradient(92deg,#159947,#0d7a38 45%,#c81e2b)}
+  body.newyear .btn.primary{background:linear-gradient(92deg,#f59e0b,#d97706 45%,#c026d3)}
   .btn:active{transform:scale(.985)}
   .sheet .studio{margin-top:20px}
   .sheet .panel{text-align:left}
@@ -184,7 +177,7 @@
   #legend .lg-num{color:#2ee6a8}
   #legend .lg-arm{color:#c6d2fb}
   #legend .lg-steel{color:#8fa3d9}
-  body.xmas #legend{color:#cdeed9}
+  body.newyear #legend{color:#e6dcff}
   /* v29: launch-screen capsule legend pills, matching the in-game capsules */
   .caprow{display:flex;flex-wrap:wrap;gap:7px 12px;justify-content:center;margin-top:2px}
   .cap{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#c6d2fb}
@@ -209,7 +202,82 @@
   #volSlider{appearance:none;-webkit-appearance:none;width:88px;height:5px;border-radius:3px;background:#2c3a6e;outline:none;cursor:pointer}
   #volSlider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#ffd75e;border:2px solid #101736;box-shadow:0 0 8px rgba(255,215,94,.5)}
   #volSlider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#ffd75e;border:2px solid #101736}
-  body.xmas #volSlider{background:#1e5c3a}
+  body.newyear #volSlider{background:#8a6d1f}
+  /* ---------- New Year Rush event card (v34) ---------- */
+  .eventcard{max-width:340px;margin:13px auto 0;text-align:left;border:1px solid rgba(252,211,77,.6);border-radius:16px;padding:12px 14px;background:linear-gradient(180deg,rgba(245,158,11,.15),rgba(0,0,0,.5) 55%,rgba(139,92,246,.10));box-shadow:0 0 22px rgba(245,158,11,.25)}
+  .eventcard.compact{padding:10px 14px}
+  .eventcard .evhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .eventcard .evname{font-weight:900;font-style:italic;letter-spacing:.02em;color:#fcd34d;font-size:18px}
+  .eventcard.compact .evname{font-size:16px}
+  .eventcard .evphase{flex:none;border-radius:999px;padding:2px 10px;font-size:10px;font-weight:900;letter-spacing:.14em;background:rgba(255,255,255,.1);color:#c7d2fe;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .eventcard .evphase.live{background:#fbbf24;color:#451a03;box-shadow:0 0 12px rgba(251,191,36,.7)}
+  .eventcard .evtag{margin-top:2px;font-weight:600;color:#fef3c7;font-size:12px}
+  .eventcard.compact .evtag{font-size:11px}
+  .eventcard .evmissions{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .eventcard.compact .evmissions{margin-top:8px;gap:6px}
+  .eventcard .evrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .eventcard .evlabel{font-weight:700;font-size:13px;color:#eef2ff}
+  .eventcard.compact .evlabel{font-size:12px}
+  .eventcard .evlabel.done{color:#bef264}
+  .eventcard .evcount{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-variant-numeric:tabular-nums;font-size:12px;color:#fde68a}
+  .eventcard.compact .evcount{font-size:11px}
+  .eventcard .evcount.done{color:#bef264}
+  .eventcard .evbar{margin-top:2px;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .eventcard .evfill{height:100%;border-radius:999px;background:linear-gradient(90deg,#fbbf24,#fb923c,#e879f9);transition:width .5s}
+  .eventcard .evfill.done{background:linear-gradient(90deg,#a3e635,#34d399)}
+  .eventcard .evcomplete{margin-top:10px;border-radius:999px;background:#a3e635;color:#1a2e05;padding:4px 16px;text-align:center;font-size:14px;font-weight:900;letter-spacing:.02em;box-shadow:0 0 22px rgba(163,230,53,.7)}
+  .eventcard .evpct{margin-top:8px;display:flex;align-items:center;gap:8px}
+  .eventcard .evpct .evbar{flex:1;height:8px;margin-top:0;box-shadow:inset 0 0 0 1px rgba(252,211,77,.4)}
+  .eventcard .evpct .evfill{background:linear-gradient(90deg,#fcd34d,#e879f9,#a78bfa)}
+  .eventcard .evpct b{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#fde68a;font-variant-numeric:tabular-nums}
+  .eventcard .evfoot{margin-top:8px;font-size:12px;line-height:1.45;color:#e0e7ff}
+  .eventcard.compact .evfoot{font-size:11px}
+  .eventcard .evfoot b{color:#fcd34d}
+  /* ---------- Community card / bug report / share (v34) ---------- */
+  .community{max-width:340px;margin:13px auto 0;border:1px solid #27336b;border-radius:16px;background:rgba(0,0,0,.4);padding:12px 14px;text-align:center}
+  body.newyear .community{border-color:#8a6d1f}
+  .community .plays{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;color:#e0e7ff;margin:0}
+  .community .plays b{font-size:18px;font-weight:900;color:#67e8f9}
+  .community .plays .dim{color:#8fa3d9}
+  .community .loving{margin-top:12px;font-size:10px;font-weight:900;letter-spacing:.22em;color:#f0abfc}
+  .community .votes{margin-top:8px;display:flex;justify-content:center;gap:12px}
+  .votebtn{appearance:none;font-family:ui-monospace,Menlo,monospace;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.4)}
+  .votebtn:active{transform:scale(.95)}
+  .votebtn:disabled{cursor:default}
+  .votebtn:disabled:active{transform:none}
+  .votebtn.up{border:1px solid rgba(190,242,100,.6);background:rgba(163,230,53,.1);color:#d9f99d}
+  .votebtn.down{border:1px solid rgba(253,164,175,.6);background:rgba(244,63,94,.1);color:#fecdd3}
+  .votebtn.up.mine{border-color:#bef264;background:rgba(163,230,53,.25);color:#ecfccb;box-shadow:0 0 16px rgba(163,230,53,.5)}
+  .votebtn.down.mine{border-color:#fda4af;background:rgba(244,63,94,.25);color:#ffe4e6;box-shadow:0 0 16px rgba(244,63,94,.5)}
+  .votebtn.locked{border-color:#27336b;background:rgba(0,0,0,.4);color:#8fa3d9;opacity:.5}
+  .community .votestatus{margin:8px 0 0;font-size:12px;color:#c7d2fe}
+  .community .votestatus .err{font-weight:600;color:#fda4af}
+  .bugzone{margin-top:12px;border-top:1px solid #27336b;padding-top:12px;text-align:center}
+  body.newyear .bugzone{border-top-color:#8a6d1f}
+  .bugbtn{appearance:none;font-family:inherit;cursor:pointer;border-radius:999px;border:1px solid rgba(253,164,175,.6);background:rgba(251,113,133,.1);color:#fecdd3;padding:8px 20px;font-size:14px;font-weight:900;font-style:italic}
+  .bugbtn:active{transform:scale(.95)}
+  .bugsent{margin:8px 0 0;font-size:14px;font-weight:700;color:#bef264}
+  .bugform{max-width:320px;margin:0 auto;text-align:left}
+  .bugform label{display:block;font-size:10px;font-weight:700;letter-spacing:.22em;color:#8fa3d9}
+  .bugform textarea{margin-top:8px;width:100%;border-radius:12px;border:1px solid rgba(253,164,175,.5);background:rgba(0,0,0,.6);padding:8px 12px;font-size:16px;font-family:inherit;color:#fff1f2}
+  .bugform textarea::placeholder{color:rgba(165,180,252,.6)}
+  .bugform .bugerror{margin:6px 0 0;font-size:14px;font-weight:600;color:#fda4af}
+  .bugform .bugrow{margin-top:8px;display:flex;justify-content:center;gap:8px}
+  .bugsend{appearance:none;font-family:inherit;cursor:pointer;border:0;border-radius:12px;background:linear-gradient(90deg,#fb7185,#d946ef);color:#fff;padding:10px 20px;font-size:16px;font-weight:900;font-style:italic;box-shadow:0 0 18px rgba(244,63,94,.45)}
+  .bugsend:active{transform:scale(.95)}
+  .bugsend:disabled{opacity:.5}
+  .bugcancel{appearance:none;font-family:inherit;cursor:pointer;border-radius:12px;border:1px solid #27336b;background:rgba(255,255,255,.05);color:#e0e7ff;padding:10px 16px;font-weight:700}
+  .bugcancel:active{transform:scale(.95)}
+  .bugform .bughint{margin:6px 0 0;text-align:center;font-size:11px;color:#8fa3d9}
+  .sharebtn{appearance:none;font-family:inherit;cursor:pointer;border-radius:999px;border:1px solid rgba(252,211,77,.7);background:rgba(251,191,36,.15);color:#fde68a;padding:10px 24px;font-size:16px;font-weight:900;font-style:italic;box-shadow:0 0 18px rgba(251,191,36,.4)}
+  .sharebtn:active{transform:scale(.95)}
+  .sharestatus{margin:8px auto 0;max-width:320px;font-size:14px;font-weight:600;color:#fde68a}
+  .looknote{max-width:330px;margin:12px auto 0;text-align:center;font-size:12px;line-height:1.6;color:#c7d2fe}
+  .looknote b{color:#fcd34d}
+  /* ---------- RUSH pill in play (v34) ---------- */
+  #rushPill{position:absolute;right:12px;bottom:12px;z-index:6;pointer-events:none;display:none;border-radius:999px;padding:4px 12px;font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:900;background:rgba(251,191,36,.2);color:#fde68a;box-shadow:inset 0 0 0 1px rgba(252,211,77,.6)}
+  #rushPill.show{display:block}
+  #rushPill.done{background:rgba(163,230,53,.25);color:#d9f99d;box-shadow:inset 0 0 0 1px rgba(190,242,100,.7)}
 </style>
 </head>
 <body>
@@ -233,15 +301,15 @@
   <div id="stage">
     <canvas id="game" width="480" height="720" aria-label="Brick Blitz Infinity game arena. Drag anywhere, move the mouse, or use arrow keys to move the paddle. Tap or press space to launch the ball."></canvas>
     <div id="cuePill" role="status"></div>
+    <div id="rushPill" role="status"></div>
     <div id="fireTag" role="status">FIREBALL — burns 10 off the number</div>
 
     <!-- MENU -->
     <div class="overlay show" id="menuOv">
       <div class="wrap">
-        <div id="lights" aria-hidden="true"><div class="wire"></div><div class="wire wire2"></div></div>
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v33</div>
+        <div class="buildstamp">BUILD v34<span id="buildSuffix"></span></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -249,10 +317,11 @@
           <button id="resumeRunBtn">RESUME RUN</button>
           <button id="discardRunBtn" aria-label="Discard saved run">Discard run</button>
         </div>
-        <div class="modes" id="modeGrid"></div>
+        <div id="eventCardMenu"></div>
+        <div class="modes" id="modeGrid" style="margin-top:13px"></div>
         <button id="playBtn">▶&nbsp; PLAY</button>
         <div class="toggles">
-          <button class="iconbtn" id="treeBtn" aria-label="Toggle Christmas skin and holiday music">🎄 Holiday</button>
+          <button class="iconbtn" id="sparkBtn" aria-label="Toggle New Year look">✨ New Year</button>
           <button class="iconbtn" id="musicBtn" aria-label="Toggle music">♪ Music</button>
           <button class="iconbtn" id="sfxBtn" aria-label="Toggle sound effects">🔔 Sounds</button>
         </div>
@@ -299,6 +368,8 @@
             <span class="cap"><i style="background:#4dff88">⛨</i> Shield</span>
           </div>
         </div>
+        <p class="looknote" id="lookNote" role="status"></p>
+        <div id="communityMenu"></div>
         <div class="hint">Best scores and your top 5 in each mode are saved on this device.</div>
       </div>
     </div>
@@ -315,7 +386,7 @@
           <button class="btn" id="pauseMenuBtn">Menu</button>
         </div>
         <div class="toggles">
-          <button class="iconbtn" id="treeBtn2">🎄 Holiday</button>
+          <button class="iconbtn" id="sparkBtn2" aria-label="Toggle New Year look">✨ New Year</button>
           <button class="iconbtn" id="musicBtn2">♪ Music</button>
           <button class="iconbtn" id="sfxBtn2">🔔 Sounds</button>
         </div>
@@ -324,10 +395,12 @@
           <p><b>FEVER:</b> every brick adds +7. The meter drains when idle — fill it with 15 bricks for 8 seconds of double points.</p>
           <p><b>COMBO:</b> +1 per brick. Score ×2 at 4, ×3 at 8, ×4 at 12, ×5 at 16 — doubled again during FEVER. The combo resets when the ball touches the paddle, when you lose a ball, or when a level clears.</p>
         </div>
+        <div id="eventCardPause"></div>
         <div class="panel" id="dailyPauseCard" style="text-align:left;display:none">
           <h2>Today's Daily</h2>
           <div id="dailyPauseBody"></div>
         </div>
+        <div id="bugPause" style="margin-top:16px"></div>
         <div class="studio">East County Creative Studio</div>
       </div>
     </div>
@@ -344,6 +417,9 @@
           <h2 id="endTop5Title">Your top 5</h2>
           <div id="endTop5Body"></div>
         </div>
+        <div id="eventCardEnd"></div>
+        <div id="shareZone" style="margin-top:16px"></div>
+        <div id="communityEnd"></div>
         <div class="btncol">
           <button class="btn primary" id="againBtn">▶ Play again</button>
           <button class="btn" id="endMenuBtn">Menu</button>
@@ -360,7 +436,7 @@
       <input type="range" id="volSlider" min="0" max="100" step="1" value="58" aria-label="Music volume">
     </div>
     <button class="iconbtn" id="skipBtn" aria-label="Skip to next track">⏭</button>
-    <button class="iconbtn" id="treeBtn3" aria-label="Toggle Christmas skin and holiday music">🎄</button>
+    <button class="iconbtn" id="sparkBtn3" aria-label="Toggle New Year look">✨</button>
   </div>
 </div>
 
@@ -368,8 +444,13 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v33). Canvas graphics + procedural
-   Web Audio. Device-only scores; no shared leaderboard.
+   Single-file static build (BUILD v34). Canvas graphics + procedural
+   Web Audio. Device-only scores; no shared leaderboard. January 1,
+   2027 update (main-game BUILD v38 content, Phases 1-3): 10 new
+   original tracks replace the Christmas set, the New Year look
+   replaces the Christmas skin, the New Year Rush event (Jan 1-14)
+   with fireworks, and Supabase play counter / thumbs rating /
+   Report a Bug / Share My Score. No live leaderboard.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -379,6 +460,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
+const BUILD_VERSION = 'v34';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -486,7 +568,7 @@ function saveSavedRun(){
     const snapshot = {
       version:1, savedAt:Date.now(), savedDate:localDateStr(),
       game:Object.assign({}, G, {
-        particles:[], floaters:[],
+        particles:[], floaters:[], shells:[],
         balls:G.balls.map(b=>Object.assign({},b,{trail:[]}))
       })
     };
@@ -518,7 +600,7 @@ function loadSavedRun(){
       mode:g.mode, score:0, lives:3, level:1, wave:1, cycle:1, bossIdx:0,
       time:0, levelTime:0, blitzTime:180, combo:0, bestCombo:0,
       fever:0, feverTime:0, bricks:[], balls:[], capsules:[], orbs:[], bolts:[],
-      particles:[], floaters:[], boss:null, shake:0, flash:0,
+      particles:[], floaters:[], shells:[], eventBanner:'', boss:null, shake:0, flash:0,
       paddle:{x:W/2,w:92,stun:0,shrink:0},
       powers:{wide:0,fire:0,laser:0,slow:0,magnet:0,shield:0},
       laserCd:0, dropTimer:0, rowsDropped:0, waveDrops:0, dailySeed:hashStr(localDateStr()),
@@ -529,7 +611,7 @@ function loadSavedRun(){
       paddle:Object.assign({}, base.paddle, g.paddle),
       powers:Object.assign({}, base.powers, g.powers),
       balls:g.balls.map(b=>Object.assign({trail:[]}, b, {trail:[]})),
-      particles:[], floaters:[], shake:0, flash:0, over:false
+      particles:[], floaters:[], shells:[], shake:0, flash:0, over:false
     });
     /* v22: every brick carries a stable id (ball contact tracking),
        and a numbered brick's number IS its hits left. A snapshot from
@@ -585,6 +667,7 @@ function resumeRun(){
   $('pauseSub').textContent = modeById(G.mode).name+' · Score '+fmt(G.score)+
     (G.mode==='zen'?' · Level '+G.level:'');
   $('finishBtn').style.display = G.mode==='zen'?'':'none';
+  refreshEventCards(); refreshBugZones();
   showOverlay('pauseOv');
   updateHUD();
   refreshMenu();
@@ -597,11 +680,19 @@ function discardResume(){
 }
 
 /* ---------------- settings ---------------- */
-const nowDate = new Date();
-let holiday = (function(){
-  const saved = store.get('bbi_holiday', null);
-  if(saved && saved.month === nowDate.getFullYear()*12 + nowDate.getMonth()) return !!saved.on;
-  return nowDate.getMonth() === 11; /* December */
+/* The New Year look (v34) defaults on for the January update; the
+   sparkle toggle overrides it either way and the choice sticks, so
+   one tap returns the game to its classic neon look. Purely cosmetic
+   — gameplay and the soundtrack are untouched either way. (The old
+   Christmas-skin preference is deliberately not read: the season
+   turned, and everyone starts the year in the new look.) During the
+   New Year Rush event the look is on for everyone: the effective
+   look is forced on and the sparkle toggle rests, but the stored
+   preference is never overwritten, so when the event ends the
+   player's own choice returns exactly as they left it. */
+let newYearPref = (function(){
+  const saved = store.get('bbi_newyear', null);
+  return saved===null ? true : !!saved;
 })();
 let musicMuted = !!store.get('bbi_music_muted', false);
 let sfxMuted   = !!store.get('bbi_sfx_muted', false);
@@ -624,7 +715,400 @@ function duckMusic(deep){
   loopGain.gain.linearRampToValueAtTime(deep?0.16:0.28, now+0.03);
   loopGain.gain.linearRampToValueAtTime(1, now+0.40);
 }
-function persistHoliday(){ store.set('bbi_holiday',{on:holiday, month:nowDate.getFullYear()*12+nowDate.getMonth()}); }
+function persistNewYear(){ store.set('bbi_newyear', newYearPref); }
+
+
+/* ================================================================
+   EVENTS (v34) — modeled on Jetpack Joyride 2 style events: a
+   time-limited event with missions to grind through across as many
+   runs as it takes, progress always in view, and a completion
+   moment at the end. Events are data — a definition with a date
+   window and missions — so the next one is a new entry, not new
+   plumbing. Progress is saved on this device, so one player's
+   grind never completes another player's event.
+   New Year Rush, January 1-14, 2027: break 2,500 bricks, clear 40
+   levels or waves, defeat 8 boss bricks, and play on 7 different
+   days during the event — tracked by local date, one count per
+   day however many runs — so it cannot be completed in a single
+   weekend. Any mode counts except Zen. The reward for this update
+   is the New Year look itself, on for everyone all event long;
+   unlockable rewards come in a later update.
+   ================================================================ */
+const NEW_YEAR_RUSH = {
+  id:'new-year-rush-2027', name:'New Year Rush',
+  start:'2027-01-01', end:'2027-01-14',
+  datesLabel:'January 1–14, 2027', endLabel:'Jan 14',
+  tagline:'Fourteen days, four missions, fireworks every level you clear.',
+  reward:'Reward: the New Year look — on for everyone, all event long.',
+  missions:[
+    {id:'bricks', label:'Break 2,500 bricks', target:2500},
+    {id:'levels', label:'Clear 40 levels or waves', target:40},
+    {id:'bosses', label:'Defeat 8 boss bricks', target:8},
+    {id:'days',   label:'Play on 7 different days', target:7}
+  ]
+};
+const CURRENT_EVENT = NEW_YEAR_RUSH;
+/* ISO date strings compare correctly as text, and the window is in
+   the player's local dates — the event starts at their midnight. */
+function eventPhaseFor(def, dateStr){
+  if(dateStr < def.start) return 'upcoming';
+  if(dateStr > def.end) return 'ended';
+  return 'active';
+}
+function daysBetween(from, to){
+  const f=from.split('-').map(Number), t=to.split('-').map(Number);
+  return Math.round((Date.UTC(t[0],t[1]-1,t[2]) - Date.UTC(f[0],f[1]-1,f[2])) / 86400000);
+}
+function eventPhaseLabel(def, phase, dateStr){
+  if(phase==='upcoming'){
+    const days=daysBetween(dateStr, def.start);
+    return days<=1 ? 'STARTS TOMORROW' : 'STARTS IN '+days+' DAYS';
+  }
+  if(phase==='ended') return 'ENDED '+def.endLabel.toUpperCase();
+  const daysLeft=daysBetween(dateStr, def.end)+1; /* today counts */
+  return daysLeft<=1 ? 'LIVE · LAST DAY!' : 'LIVE · '+daysLeft+' DAYS LEFT';
+}
+const EVENT_PROGRESS_KEY = 'brick-blitz-event-'+CURRENT_EVENT.id;
+function emptyEventProgress(){ return {bricks:0,levels:0,bosses:0,days:0,playedDates:[],completedAt:null}; }
+function eventComplete(def, progress){ return def.missions.every(m=>progress[m.id]>=m.target); }
+function loadEventProgress(){
+  const progress=emptyEventProgress();
+  try{
+    const raw=JSON.parse(localStorage.getItem(EVENT_PROGRESS_KEY) || 'null');
+    if(!raw || typeof raw!=='object') return progress;
+    for(const mission of CURRENT_EVENT.missions){
+      const value=raw[mission.id];
+      if(typeof value==='number' && isFinite(value))
+        progress[mission.id]=clamp(Math.floor(value),0,mission.target);
+    }
+    if(Array.isArray(raw.playedDates)){
+      progress.playedDates=[...new Set(raw.playedDates.filter(d=>
+        typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d>=CURRENT_EVENT.start && d<=CURRENT_EVENT.end
+      ))].sort();
+    }
+    /* Days is derived from the dates themselves, never trusted from
+       storage, so the count and the dates can't disagree. */
+    const daysMission=CURRENT_EVENT.missions.find(m=>m.id==='days');
+    progress.days=Math.min(daysMission?daysMission.target:0, progress.playedDates.length);
+    if(typeof raw.completedAt==='string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.completedAt))
+      progress.completedAt=raw.completedAt;
+    /* A completion banked under easier missions doesn't carry into
+       tougher ones: if the missions aren't all done, it isn't done. */
+    if(progress.completedAt!==null && !eventComplete(CURRENT_EVENT, progress))
+      progress.completedAt=null;
+  }catch(e){ /* start fresh */ }
+  return progress;
+}
+function saveEventProgress(progress){
+  try{ localStorage.setItem(EVENT_PROGRESS_KEY, JSON.stringify(progress)); }catch(e){ /* ignore */ }
+}
+/* Overall progress weights each mission equally — 2,500 bricks
+   shouldn't drown out the 7 days, which are the long pole. */
+function eventPercent(def, progress){
+  const fractions=def.missions.map(m=>Math.min(progress[m.id]/m.target,1));
+  return Math.round(fractions.reduce((a,f)=>a+f,0)/fractions.length*100);
+}
+function eventHasProgress(progress){
+  return progress.bricks>0||progress.levels>0||progress.bosses>0||progress.days>0;
+}
+let eventProgress = loadEventProgress();
+function eventPhaseNow(){ return eventPhaseFor(CURRENT_EVENT, localDateStr()); }
+function eventActiveNow(){ return eventPhaseNow()==='active'; }
+/* The effective look: forced on during the event, the player's own
+   choice otherwise. */
+function lookOn(){ return eventActiveNow() || newYearPref; }
+
+function eventCardHTML(variant){
+  const def=CURRENT_EVENT, progress=eventProgress, dateStr=localDateStr();
+  const phase=eventPhaseFor(def,dateStr);
+  const complete=eventComplete(def,progress);
+  const percent=eventPercent(def,progress);
+  const compact=variant==='compact';
+  let h='<div class="eventcard'+(compact?' compact':'')+'" role="status" aria-label="'+
+    def.name+' event, '+def.datesLabel+'. '+eventPhaseLabel(def,phase,dateStr).toLowerCase()+'. '+
+    (complete?'Event complete.':percent+' percent complete.')+' Missions: '+
+    def.missions.map(m=>m.label+', '+Math.min(progress[m.id],m.target)+' of '+m.target).join('; ')+
+    '. '+def.reward+'">';
+  h+='<div class="evhead"><span class="evname">✦ '+def.name.toUpperCase()+' ✦</span>'+
+     '<span class="evphase'+(phase==='active'?' live':'')+'">'+eventPhaseLabel(def,phase,dateStr)+'</span></div>';
+  h+='<div class="evtag">'+def.datesLabel+' · '+def.tagline+'</div>';
+  h+='<div class="evmissions">';
+  for(const mission of def.missions){
+    const value=Math.min(progress[mission.id],mission.target);
+    const done=value>=mission.target;
+    h+='<div><div class="evrow"><span class="evlabel'+(done?' done':'')+'">'+(done?'✓ ':'')+mission.label+'</span>'+
+       '<span class="evcount'+(done?' done':'')+'">'+fmt(value)+' / '+fmt(mission.target)+'</span></div>'+
+       '<div class="evbar"><div class="evfill'+(done?' done':'')+'" style="width:'+Math.round(value/mission.target*100)+'%"></div></div></div>';
+  }
+  h+='</div>';
+  if(complete){
+    h+='<div class="evcomplete">★ '+def.name.toUpperCase()+' COMPLETE ★'+
+       (progress.completedAt?' · '+new Date(progress.completedAt+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'')+'</div>';
+  }else{
+    h+='<div class="evpct"><div class="evbar"><div class="evfill" style="width:'+percent+'%"></div></div><b>'+percent+'%</b></div>';
+  }
+  h+='<div class="evfoot"><b>'+def.reward+'</b> '+
+     (phase==='upcoming' ? 'Missions start counting when the event goes live.'
+      : complete ? 'All four missions done — Happy New Year!'
+      : 'Finish all four missions before the event ends.')+
+     ' Any mode counts except Zen. Progress saves on this device.</div>';
+  h+='</div>';
+  return h;
+}
+/* Launch previews the card in the two weeks before it starts, shows
+   it live, and keeps the result afterwards for anyone who played
+   it; pause/game-over show it while live (or as the final result). */
+function refreshEventCards(){
+  const phase=eventPhaseNow();
+  const played=eventHasProgress(eventProgress)||eventComplete(CURRENT_EVENT,eventProgress);
+  const showLaunch=phase==='active'||(phase==='upcoming'&&daysBetween(localDateStr(),CURRENT_EVENT.start)<=14)||(phase==='ended'&&played);
+  const showRun=phase==='active'||(phase==='ended'&&played);
+  const menu=$('eventCardMenu'); if(menu) menu.innerHTML=showLaunch?eventCardHTML('full'):'';
+  const pause=$('eventCardPause'); if(pause) pause.innerHTML=showRun?eventCardHTML('compact'):'';
+  const end=$('eventCardEnd'); if(end) end.innerHTML=showRun?eventCardHTML('compact'):'';
+  refreshRushPill();
+  const suffix=$('buildSuffix');
+  if(suffix) suffix.textContent=' · '+(phase==='active'?'NEW YEAR RUSH EVENT':'NEW YEAR');
+}
+function refreshRushPill(){
+  const pill=$('rushPill'); if(!pill) return;
+  const show=eventActiveNow() && screen==='playing';
+  pill.classList.toggle('show',!!show);
+  if(!show) return;
+  const done=eventComplete(CURRENT_EVENT,eventProgress);
+  pill.classList.toggle('done',done);
+  pill.textContent='✦ RUSH '+(done?'✓ COMPLETE':eventPercent(CURRENT_EVENT,eventProgress)+'%');
+  pill.setAttribute('aria-label',done?CURRENT_EVENT.name+' event complete':CURRENT_EVENT.name+' event '+eventPercent(CURRENT_EVENT,eventProgress)+' percent complete');
+}
+
+/* ================================================================
+   SUPABASE (v34): Jim's project, reached over its REST API with
+   the publishable key — the key designed to ship in client code.
+   The secret/service key is never used or asked for. Tables:
+   bug_reports (id, created_at, mode, message, build), plays (id,
+   created_at, mode), ratings (id, created_at, vote 'up'|'down').
+   Row-level security decides what this key may do; the game only
+   ever inserts rows and reads counts. Every call fails soft — a
+   missing table, an RLS refusal or a dead network shows an honest
+   unavailable state, and gameplay never blocks on any of it.
+   Scores are NOT posted here — they stay on this device.
+   ================================================================ */
+const SUPABASE_URL = 'https://kuwnzdvglpvrkqxfntyj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_gBtk0NU290NLxQpMm0M_Fw_qcXCvwk3';
+async function supabaseInsert(table, row){
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/'+table,{
+      method:'POST',
+      headers:{
+        apikey:SUPABASE_PUBLISHABLE_KEY,
+        Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+        'Content-Type':'application/json',
+        Prefer:'return=minimal'
+      },
+      body:JSON.stringify(row)
+    });
+    return res.ok;
+  }catch(e){ return false; }
+}
+/* Exact row count via PostgREST's count=exact: one row comes back
+   and the total rides in the Content-Range header. Throws on any
+   failure so the UI can say the counter is unavailable. */
+async function supabaseCount(table, filter){
+  const res=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?select=id&limit=1'+(filter||''),{
+    headers:{
+      apikey:SUPABASE_PUBLISHABLE_KEY,
+      Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+      Prefer:'count=exact'
+    }
+  });
+  if(!res.ok) throw new Error('Supabase count failed ('+res.status+')');
+  const total=Number((res.headers.get('content-range')||'').split('/')[1]);
+  if(!isFinite(total)) throw new Error('Supabase count missing');
+  return total;
+}
+let supabaseStats=null;      /* {plays,up,down} once loaded */
+let supabaseStatsError=false;
+let supabaseStatsLoading=false;
+async function loadSupabaseStats(){
+  if(supabaseStatsLoading) return;
+  supabaseStatsLoading=true;
+  try{
+    const r=await Promise.all([
+      supabaseCount('plays'),
+      supabaseCount('ratings','&vote=eq.up'),
+      supabaseCount('ratings','&vote=eq.down')
+    ]);
+    supabaseStats={plays:r[0],up:r[1],down:r[2]};
+    supabaseStatsError=false;
+  }catch(e){
+    supabaseStatsError=true; /* keep any older counts on screen */
+  }
+  supabaseStatsLoading=false;
+  refreshCommunity();
+}
+/* One thumbs vote per device, remembered here: after voting the
+   buttons lock on the choice, so one player can't stuff the count. */
+let myVote=(function(){ const v=store.get('bbi_rating',null); return (v==='up'||v==='down')?v:null; })();
+let voteState='idle'; /* idle | sending | error */
+async function castVote(vote){
+  if(myVote||voteState==='sending') return;
+  voteState='sending'; refreshCommunity();
+  const ok=await supabaseInsert('ratings',{vote:vote});
+  if(ok){
+    myVote=vote; voteState='idle';
+    store.set('bbi_rating',vote);
+    loadSupabaseStats();
+  }else{
+    /* Nothing recorded, nothing locked — the tap can be retried. */
+    voteState='error';
+  }
+  refreshCommunity();
+}
+/* Report a Bug: one-way into the Developer's Inbox. The form
+   remembers which mode it was opened from, so a report sent from
+   pause names the mode actually being played. */
+let bugOpen=false, bugText='', bugState='idle', bugError='', bugMode='infinity';
+async function sendBugReport(){
+  const message=bugText.trim();
+  if(!message){ bugError='Tell us what happened first — even a few words help.'; refreshBugZones(); return; }
+  bugError=''; bugState='sending'; refreshBugZones();
+  const ok=await supabaseInsert('bug_reports',{mode:bugMode,message:message.slice(0,1000),build:BUILD_VERSION});
+  if(ok){
+    bugState='sent'; bugText=''; bugOpen=false;
+  }else{
+    /* The text stays in the box — a failed send never eats a report. */
+    bugState='error';
+    bugError="Couldn't send that report — check your connection and tap Send again. Your words are still here.";
+  }
+  refreshBugZones();
+}
+function bugZoneHTML(mode){
+  if(!bugOpen){
+    return '<button type="button" class="bugbtn" data-bug-open="'+mode+'" aria-label="Report a bug">🐛 REPORT A BUG</button>'+
+      (bugState==='sent'?'<p class="bugsent" role="status">Sent — thanks! It\'s in the Developer\'s Inbox.</p>':'');
+  }
+  return '<form class="bugform" data-bug-form="1">'+
+    '<label>REPORT A BUG — '+modeById(bugMode).name.toUpperCase()+' · BUILD '+BUILD_VERSION+'</label>'+
+    '<textarea data-bug-text="1" rows="4" maxlength="1000" autocomplete="off" aria-label="Describe the bug" '+
+      'placeholder="What happened? What were you doing when it broke?"></textarea>'+
+    (bugError?'<p class="bugerror" role="alert">'+bugError+'</p>':'')+
+    '<div class="bugrow"><button type="submit" class="bugsend"'+(bugState==='sending'?' disabled':'')+'>'+
+      (bugState==='sending'?'SENDING…':'SEND REPORT')+'</button>'+
+    '<button type="button" class="bugcancel" data-bug-cancel="1">Cancel</button></div>'+
+    '<p class="bughint">Goes straight to the developer — no reply comes back in game.</p></form>';
+}
+function wireBugZone(root){
+  if(!root) return;
+  const open=root.querySelector('[data-bug-open]');
+  if(open) open.addEventListener('click',()=>{
+    bugMode=open.getAttribute('data-bug-open')||selectedMode;
+    bugOpen=true; bugError=''; if(bugState!=='sending') bugState='idle';
+    refreshBugZones();
+    const ta=document.querySelector('#'+root.id+' [data-bug-text]');
+    if(ta) ta.focus();
+  });
+  const form=root.querySelector('[data-bug-form]');
+  if(form){
+    const ta=form.querySelector('[data-bug-text]');
+    if(ta){
+      ta.value=bugText;
+      ta.addEventListener('input',()=>{ bugText=ta.value.slice(0,1000); });
+      /* Keep the other screens' copies in step without re-rendering
+         under the player's fingers. */
+      ta.addEventListener('change',()=>{ bugText=ta.value.slice(0,1000); });
+    }
+    form.addEventListener('submit',e=>{ e.preventDefault(); if(ta) bugText=ta.value.slice(0,1000); sendBugReport(); });
+    const cancel=form.querySelector('[data-bug-cancel]');
+    if(cancel) cancel.addEventListener('click',()=>{ bugOpen=false; refreshBugZones(); });
+  }
+}
+function refreshBugZones(){
+  const menu=$('bugMenu'), pause=$('bugPause'), end=$('bugEnd');
+  if(menu){ menu.innerHTML=bugZoneHTML(selectedMode); wireBugZone(menu); }
+  if(pause){ pause.innerHTML=bugZoneHTML(G?G.mode:selectedMode); wireBugZone(pause); }
+  if(end){ end.innerHTML=bugZoneHTML(G?G.mode:selectedMode); wireBugZone(end); }
+}
+/* The community card: play counter, the thumbs rating with its
+   counts, and Report a Bug. Launch and game-over screens. Counts
+   are real or honestly unavailable — never estimated. */
+function thumbSVG(down){
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+
+    (down?' style="transform:rotate(180deg)"':'')+
+    '><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.45-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>';
+}
+function communityHTML(bugId){
+  const stats=supabaseStats;
+  const voteBtn=function(vote,count){
+    const mine=myVote===vote, locked=myVote!==null&&!mine;
+    return '<button type="button" class="votebtn '+vote+(mine?' mine':locked?' locked':'')+'" data-vote="'+vote+'"'+
+      ((myVote!==null||voteState==='sending')?' disabled':'')+
+      ' aria-label="'+(vote==='up'?'Thumbs up — loving it':'Thumbs down — not loving it')+'" aria-pressed="'+mine+'">'+
+      thumbSVG(vote==='down')+(count===undefined?'—':fmt(count))+'</button>';
+  };
+  return '<div class="community">'+
+    '<p class="plays" role="status">'+
+      (stats ? '🎮 <b>'+fmt(stats.plays)+'</b> '+(stats.plays===1?'game':'games')+' played'
+       : supabaseStatsError ? '<span class="dim">Play counter unavailable right now.</span>'
+       : '<span class="dim">Counting games played…</span>')+'</p>'+
+    '<div class="loving">LOVING IT?</div>'+
+    '<div class="votes">'+voteBtn('up',stats?stats.up:undefined)+voteBtn('down',stats?stats.down:undefined)+'</div>'+
+    '<p class="votestatus" role="status">'+
+      (voteState==='error' ? '<span class="err">Couldn\'t record that vote — tap again to retry.</span>'
+       : myVote ? (myVote==='up'?'Thanks for the thumbs up!':'Thanks for the honest vote.')
+       : 'One tap — it goes straight to the developer.')+'</p>'+
+    '<div class="bugzone" id="'+bugId+'"></div></div>';
+}
+function refreshCommunity(){
+  const menu=$('communityMenu'), end=$('communityEnd');
+  if(menu) menu.innerHTML=communityHTML('bugMenu');
+  if(end) end.innerHTML=communityHTML('bugEnd');
+  for(const root of [menu,end]){
+    if(!root) continue;
+    root.querySelectorAll('[data-vote]').forEach(btn=>{
+      btn.addEventListener('click',()=>castVote(btn.getAttribute('data-vote')));
+    });
+  }
+  refreshBugZones();
+}
+/* Share My Score: the native share sheet where the device offers
+   one, the clipboard everywhere else. No link is attached — inside
+   the app shell the page address isn't the shareable one, so the
+   score itself is the message. */
+let shareState='';
+async function shareScore(){
+  if(!G||G.score<=0) return;
+  const levelWord=G.mode==='rising'?'Wave':G.mode==='bossrush'?'Boss':'Level';
+  const levelNum=G.mode==='rising'?G.wave:G.mode==='bossrush'?G.bossIdx+1:G.level;
+  const text='I scored '+fmt(G.score)+' in Brick Blitz Infinity ('+modeById(G.mode).name+', '+
+    levelWord+' '+levelNum+', '+fmt(G.bricksBroken)+' bricks broken)! Can you beat it?';
+  try{
+    if(navigator.share){
+      await navigator.share({title:'Brick Blitz Infinity',text:text});
+      shareState='Shared — nice one!';
+      refreshShareZone();
+      return;
+    }
+    throw new Error('no native share');
+  }catch(err){
+    /* Dismissing the share sheet is a choice, not a failure. */
+    if(err&&err.name==='AbortError') return;
+    try{
+      await navigator.clipboard.writeText(text);
+      shareState='Copied — paste it anywhere to brag.';
+    }catch(e2){
+      shareState="Couldn't share automatically — your score: "+text;
+    }
+    refreshShareZone();
+  }
+}
+function refreshShareZone(){
+  const zone=$('shareZone'); if(!zone) return;
+  if(!G||G.score<=0){ zone.innerHTML=''; return; }
+  zone.innerHTML='<button type="button" class="sharebtn" id="shareBtn" aria-label="Share my score">📣 SHARE MY SCORE</button>'+
+    (shareState?'<p class="sharestatus" role="status">'+shareState+'</p>':'');
+  const btn=$('shareBtn');
+  if(btn) btn.addEventListener('click',shareScore);
+}
 
 /* ================================================================
    MUSIC — 37 procedural chiptune tracks
@@ -634,7 +1118,7 @@ const SCALES = {
   dorian:[0,2,3,5,7,9,10], penta:[0,2,4,7,9], minpent:[0,3,5,7,10]
 };
 function track(title, cat, bpm, root, scale, seed, wave, opts){
-  return Object.assign({title,cat,bpm,root,scale,seed,wave:wave||'square',bars:4,loops:5,melody:null,soft:false}, opts||{});
+  return Object.assign({title,cat,bpm,root,scale,seed,wave:wave||'square',bars:4,loops:3,melody:null,melodyStr:null,chords:null,groove:null,noArp:false,group:null,soft:false}, opts||{});
 }
 const LAUNCH = track('Brick Blitz Launch Theme','Launch',132,57,'major',101,'square',{bars:8,loops:Infinity});
 const GAMEPLAY = [
@@ -658,36 +1142,119 @@ const GAMEPLAY = [
   track('Rooftop Run','Gameplay',148,55,'penta',73,'square')
 ];
 const BOSS_TRACKS = [
-  track('Boss Brick','Boss',150,45,'minor',201,'sawtooth'),
-  track("Warden's March",'Boss',132,43,'minor',207,'square'),
-  track("Summoner's Hymn",'Boss',140,47,'dorian',211,'sawtooth')
+  track('Boss Brick','Boss',150,45,'minor',201,'sawtooth',{loops:4}),
+  track("Warden's March",'Boss',132,43,'minor',207,'square',{loops:4}),
+  track("Summoner's Hymn",'Boss',140,47,'dorian',211,'sawtooth',{loops:4})
 ];
 const ZEN_TRACKS = [
-  track('Zen Flow','Zen',76,60,'penta',301,'sine',{soft:true,loops:3}),
-  track('Still Water','Zen',70,57,'penta',307,'sine',{soft:true,loops:3}),
-  track('Slow Sunrise','Zen',80,62,'major',311,'triangle',{soft:true,loops:3}),
-  track('Paper Lanterns','Zen',74,59,'penta',313,'sine',{soft:true,loops:3}),
-  track('First Light','Zen',82,64,'major',317,'triangle',{soft:true,loops:3})
+  track('Zen Flow','Zen',76,60,'penta',301,'sine',{soft:true,loops:2}),
+  track('Still Water','Zen',70,57,'penta',307,'sine',{soft:true,loops:2}),
+  track('Slow Sunrise','Zen',80,62,'major',311,'triangle',{soft:true,loops:2}),
+  track('Paper Lanterns','Zen',74,59,'penta',313,'sine',{soft:true,loops:2}),
+  track('First Light','Zen',82,64,'major',317,'triangle',{soft:true,loops:2})
 ];
-/* Christmas arrangements: [midiNote, beats] phrases. All ten are the real
-   published carols — 'Sleigh Ride' and "It's Beginning to Look a Lot Like
-   Christmas" use their real melodies, and 'Deck the Halls' opens with the
-   real descending phrase (G F E D C D E C). Sleigh bells ring on every
-   Christmas track at every level, and the lead is doubled an octave up. */
-function carol(title,bpm,root,notes,wave){ return track(title,'Christmas',bpm,root,'major',hashStr(title)%997,wave||'triangle',{melody:notes,loops:2}); }
-const XMAS_TRACKS = [
-  carol('Sleigh Ride',152,60,[[79,1],[79,1],[79,1],[79,1],[81,1],[79,1],[76,1],[72,1],[74,1],[76,1],[74,1],[71,1],[69,1],[67,3],[69,.5],[71,.5],[74,1],[79,1],[81,1],[79,1],[76,3],[74,.5],[72,.5],[74,.5],[74,.5],[76,.5],[74,.5],[72,.5],[69,.5],[72,4]],'square'),
-  carol("It's Beginning to Look a Lot Like Christmas",126,60,[[64,.5],[65,.5],[67,.5],[69,.5],[67,.5],[66,.5],[67,.5],[69,.5],[72,1],[76,1],[79,1],[76,1],[76,.5],[74,1],[72,1],[69,1.5],[69,.5],[71,.5],[72,.5],[74,.5],[72,.5],[69,.5],[70,.5],[71,.5],[71,1],[72,.5],[71,.5],[67,.5],[68,.5],[69,1],[70,.5],[71,.5],[72,.5],[74,.5],[76,.5],[74,.5],[72,.5],[71,.5],[69,1],[74,3]]),
-  carol('Jingle Bells',140,60,[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[67,1],[67,1],[65,1],[62,1],[60,5]]),
-  carol('Deck the Halls',140,60,[[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2],[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2]],'square'),
-  carol('We Wish You a Merry Christmas',150,60,[[67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,2],[72,2]]),
-  carol('Rudolph the Red-Nosed Reindeer',138,60,[[67,1],[69,1],[71,1],[72,1],[74,2],[71,2],[67,1],[69,1],[71,1],[72,1],[76,2],[74,2],[67,1],[69,1],[71,1],[72,1],[74,1],[76,1],[77,1],[79,1],[81,2],[79,2],[76,2],[72,2]]),
-  carol('Carol of the Bells',160,64,[[71,.5],[69,.5],[71,.5],[67,.5],[71,.5],[69,.5],[71,.5],[67,.5],[71,.5],[69,.5],[71,.5],[67,.5],[71,.5],[69,.5],[71,.5],[67,.5],[74,.5],[72,.5],[74,.5],[71,.5],[74,.5],[72,.5],[74,.5],[71,.5],[76,1],[74,1],[71,2],[71,.5],[69,.5],[71,.5],[67,.5],[71,.5],[69,.5],[71,.5],[67,.5],[67,2],[64,2]]),
-  carol('Santa Claus Is Coming to Town',128,60,[[72,1],[74,1],[76,1],[77,1],[79,2],[76,2],[74,1],[76,1],[77,1],[79,1],[81,2],[79,2],[77,1],[76,1],[74,1],[72,1],[74,2],[71,2],[72,4]]),
-  carol('Joy to the World',120,60,[[72,1.5],[71,.5],[69,1],[67,1],[65,1],[64,1],[62,1],[60,1],[62,1],[64,1],[65,1.5],[65,.5],[64,1.5],[64,.5],[62,1],[64,1],[65,1],[67,2],[72,1],[72,.5],[71,.5],[69,.5],[67,.5],[65,1],[67,1],[69,2],[67,1],[65,1],[64,1],[62,1],[60,2]]),
-  carol('God Rest Ye Merry Gentlemen',132,64,[[64,1],[64,1],[71,1],[71,.5],[72,.5],[74,1],[76,1],[77,1],[79,1],[76,1],[74,1],[72,1],[71,2],[69,2],[64,1],[64,1],[71,1],[71,.5],[72,.5],[74,1],[76,1],[77,1],[79,1],[76,1],[74,1],[72,1],[71,2],[69,2],[71,1],[72,1],[74,1],[76,2],[74,1],[72,1],[71,1],[69,1],[68,2],[69,3]])
+/* January 2027 (v34): the 10 Christmas arrangements leave the
+   rotation and 10 new originals take their place, so the soundtrack
+   stays at 37 — five desert-rock tribute tracks in the Roger Clyne
+   and the Peacemakers / Refreshments style (originals inspired by
+   the style only — never their songs, recordings, lyrics or
+   melodies), including the three previews Jim already heard and
+   liked, adapted note-for-note from those sketches, plus five other
+   originals in varied styles (synth-pop, harmonica swing, funk,
+   surf, disco), two of them the samples Jim loved. Written melodies
+   on an eighth-note grid (":2" = two eighths, "R:0.5" = half-eighth
+   rest, so syncopation survives), 8 bars of chords, and their own
+   grooves (train beat, drive, soft, swing, funk, surf, disco).
+   Gameplay tracks play 3 loops (about 40-50 seconds); Zen 2, boss
+   4, launch theme Infinity. */
+function janTrack(title,group,bpm,wave,groove,noArp,chords,melodyStr){
+  return track(title,group==='desert'?'Desert tribute':'New originals',bpm,chords[0][0]+12,'major',
+    hashStr(title)%997,wave,{bars:8,loops:3,group:group,groove:groove,noArp:!!noArp,chords:chords,melodyStr:melodyStr});
+}
+const NEW_TRACKS = [
+  /* Desert tribute 1 of 5: driving desert rock in D over I-IV-V-IV,
+     saw lead, train beat. Verse, then the chorus a step higher. */
+  janTrack('Red Rock Radio','desert',132,'sawtooth','train',true,
+    [[38,'maj'],[43,'maj'],[45,'maj'],[43,'maj'],[38,'maj'],[43,'maj'],[45,'maj'],[43,'maj']],
+    'D4 F#4 A4 F#4 A4 B4 A4 F#4 A4 B4 D5 B4 A4 F#4 D4:2 '+
+    'D4 F#4 A4 F#4 A4 B4 D5:2 D5 B4 A4 F#4 D4 F#4 A4:2 '+
+    'D5 F#5 A5 F#5 D5 B4 A4 D5 F#5 A5 B5:2 A5 F#5 D5:2 '+
+    'D5 F#5 A5 F#5 D5 B4 A4 F#4 A4 B4 D5:2 F#5 D5 B4:2'),
+  /* Desert tribute 2 of 5: southwestern swagger in A — the verse
+     sits low and syncopated on half-steps, the chorus jumps the
+     octave and opens up. */
+  janTrack('Bandit Country','desert',142,'square','drive',true,
+    [[45,'maj'],[38,'maj'],[40,'maj'],[38,'maj'],[45,'maj'],[38,'maj'],[40,'maj'],[38,'maj']],
+    'A3 R:0.5 E4 R:0.5 C#4 E4 R:0.5 F#4 R:0.5 E4 F#4 R:0.5 E4 R:0.5 C#4 A3 R:0.5 C#4 R:0.5 E4 '+
+    'A3 R:0.5 E4 R:0.5 A4 F#4 R:0.5 E4 R:0.5 C#4 E4:2 R C#4 A3 R:0.5 C#4 R:0.5 A3 '+
+    'A4 A4 C#5 A4 F#4 E4 F#4:2 A4 C#5 E5:2 C#5 A4 F#4:2 '+
+    'A4 A4 C#5 A4 F#4 E4 C#4:2 E4 F#4 A4:2 F#4 E4 C#4:2'),
+  /* Desert tribute 3 of 5: jangly and bittersweet in E, soft
+     triangle lead, the chorus hook reaching for the high B. */
+  janTrack('August in Phoenix','desert',126,'triangle','soft',true,
+    [[40,'maj'],[45,'maj'],[47,'maj'],[45,'maj'],[40,'maj'],[45,'maj'],[47,'maj'],[45,'maj']],
+    'B4:2 C#5 B4 G#4:2 E4:2 G#4:2 B4 C#5 E5:2 C#5:2 '+
+    'B4:2 C#5 B4 G#4:2 B4:2 C#5:2 B4 G#4 E4:2 G#4:2 '+
+    'E5:2 G#5 E5 C#5:2 B4:2 C#5:2 E5 G#5 B5:2 G#5:2 '+
+    'E5:2 G#5 E5 C#5:2 E5:2 G#5:2 E5 C#5 B4:2 G#4:2'),
+  /* Desert tribute 4 of 5: open-road jangle in G, verse low over
+     G-Em-C-D, chorus up where the sky changes color. */
+  janTrack('Copper Sky','desert',136,'square','drive',true,
+    [[43,'maj'],[40,'min'],[48,'maj'],[38,'maj'],[43,'maj'],[40,'min'],[48,'maj'],[38,'maj']],
+    'D5 B4 G4 B4 D5 E5 D5 B4 E5 D5 B4 G4 B4 D5 E5:2 '+
+    'E5 G5 E5 C5 E5 G5 A5 G5 F#5 E5 D5 B4 A4 B4 D5:2 '+
+    'G5 B5 D6 B5 A5 G5 E5 G5 B5 A5 G5 E5 G5 B5 E6 D6 '+
+    'D6 C6 A5 G5 A5 C6 D6:2 B5 A5 F#5 D5 F#5 A5 G5:2'),
+  /* Desert tribute 5 of 5: the bittersweet one — Am-F-C-G,
+     triangle lead, rain on hot pavement. */
+  janTrack('Monsoon Heart','desert',128,'triangle','soft',true,
+    [[45,'min'],[41,'maj'],[48,'maj'],[43,'maj'],[45,'min'],[41,'maj'],[48,'maj'],[43,'maj']],
+    'E5:2 C5 A4 C5 E5 D5 C5 F5:2 E5 C5 A4 C5 F5 E5 '+
+    'G5:2 E5 C5 E5 G5 A5 G5 B5:2 A5 G5 E5 D5 B4 D5 '+
+    'A5:2 G5 E5 C5 E5 A5 G5 A5:2 C6 A5 F5 A5 C6 B5 '+
+    'C6:2 B5 G5 E5 G5 C6 B5 B5 A5 G5 E5 D5:2 B4:2'),
+  /* January fresh 1 of 5: 80s synth-pop — bouncy half-step hook
+     over G-Em-C-D, four-on-the-floor, arp layer on. */
+  janTrack('Sugar Rush Saturday','fresh',120,'square','four',false,
+    [[43,'maj'],[40,'min'],[48,'maj'],[38,'maj'],[43,'maj'],[40,'min'],[48,'maj'],[38,'maj']],
+    'D5 R:0.5 B4 R:0.5 G4 B4 D5 E5 D5 E5 G5 E5:2 D5 B4 D5:2 '+
+    'C5 E5 G5 E5 D5:2 B4 C5 D5:2 B4 A4 G4:4 '+
+    'D5 R:0.5 B4 R:0.5 G4 B4 D5 E5 D5 E5 G5 E5:2 D5 B4 D5:2 '+
+    'C5 E5 G5 E5 D5:2 B4 C5 G5:2 E5:2 D5:4'),
+  /* January fresh 2 of 5: swing built around a harmonica break —
+     saw lead, walking bass, real shuffle swing, G-C-D-G. */
+  janTrack('Harmonica Highway','fresh',132,'sawtooth','swing',true,
+    [[43,'maj'],[48,'maj'],[38,'maj'],[43,'maj'],[43,'maj'],[48,'maj'],[38,'maj'],[43,'maj']],
+    'G4:2 B4 D5 B4:2 G4 B4 C5:2 D5 C5 B4:2 A4 B4 '+
+    'D5:2 E5 D5 B4:2 A4 G4 G4:4 B4:2 G4:2 '+
+    'G4:2 B4 D5 B4:2 G4 B4 C5:2 D5 C5 B4:2 A4 B4 '+
+    'D5:2 E5 D5 B4:2 A4 G4 G5:8'),
+  /* January fresh 3 of 5: funk — syncopated half-step stabs over
+     Em-Am-B, ghost-note groove. */
+  janTrack('Pocket Change','fresh',112,'square','funk',false,
+    [[40,'min'],[40,'min'],[45,'min'],[47,'maj'],[40,'min'],[40,'min'],[45,'min'],[47,'maj']],
+    'E5 R:0.5 G5:0.5 A5 R G5 R:0.5 E5:0.5 D5 E5 B4 R:0.5 D5:0.5 E5 G5 A5 G5 E5:2 '+
+    'A5 R:0.5 G5:0.5 E5 C5 E5 A5 G5:2 F#5 R:0.5 D#5:0.5 F#5 B5 A5 F#5 D#5:2 '+
+    'B5 R:0.5 A5:0.5 G5 E5 G5 A5 B5:2 A5 R:0.5 G5:0.5 E5 D5 E5 G5 A5:2 '+
+    'C6 R:0.5 B5:0.5 A5 G5 E5 C5 E5:2 F#5 A5 B5:2 A5 F#5 D#5:2'),
+  /* January fresh 4 of 5: surf — fast repeated-note guitar line
+     down Am-G-F-E, strums on top. */
+  janTrack('Breaker Beach','fresh',154,'square','surf',true,
+    [[45,'min'],[43,'maj'],[41,'maj'],[40,'maj'],[45,'min'],[43,'maj'],[41,'maj'],[40,'maj']],
+    'A5 A5 A5 G5 A5 C6 B5 A5 B5 B5 B5 A5 B5 D6 C6 B5 '+
+    'C6 C6 C6 B5 A5 F5 A5 C6 B5 A5 G#5 E5 B5:2 A5 G#5 '+
+    'E6 D6 C6 B5 A5 C6 B5 A5 D6 C6 B5 A5 G5 B5 A5 G5 '+
+    'A5 C6 F6 E6 D6 C6 A5 F5 G#5 B5 E6 D6 B5 A5 G#5:2'),
+  /* January fresh 5 of 5: disco — octave-jump sparkle over
+     F-Dm-Bb-C, four-on-the-floor, open offbeat hats, octave bass. */
+  janTrack('Mirrorball Mile','fresh',122,'square','disco',false,
+    [[41,'maj'],[38,'min'],[46,'maj'],[48,'maj'],[41,'maj'],[38,'min'],[46,'maj'],[48,'maj']],
+    'F5:2 A5 C6 A5 F5 A5 C6 D6:2 C6 A5 F5 A5 D6 C6 '+
+    'Bb5:2 A5 F5 D5 F5 Bb5 A5 G5:2 A5 C6 B5 G5 E5 G5 '+
+    'A5:2 C6 F6 E6 C6 A5 C6 F5 F6:2 E6 D6 A5 D6 F6 E6 '+
+    'D6:2 C6 Bb5 A5 F5 Bb5 D6 E6:2 D6 C6 B5 A5 G5')
 ];
-const ALL_TRACKS = [LAUNCH].concat(GAMEPLAY,BOSS_TRACKS,ZEN_TRACKS,XMAS_TRACKS);
+const ALL_TRACKS = [LAUNCH].concat(GAMEPLAY,NEW_TRACKS,BOSS_TRACKS,ZEN_TRACKS);
 
 /* Build a deterministic step pattern for a generated track. */
 function buildPattern(t){
@@ -698,6 +1265,39 @@ function buildPattern(t){
   const lead = new Array(total).fill(0), bass = new Array(total).fill(0), arp = new Array(total).fill(0);
   const prog = [0,5,3,4,0,5,3,4]; /* scale-degree chord roots per bar */
   const deg2midi = (deg,oct)=> t.root + scale[((deg%7)+7)%7] + 12*(oct + Math.floor(deg/7));
+  if(t.melodyStr){
+    /* Written January melody on an eighth-note grid, expanded onto
+       this engine's sixteenth steps (one eighth = two steps; a
+       half-step offset lands exactly between grid steps). Chords
+       drive the pad root and the arp tones. */
+    const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+    const totalSteps=t.bars*16;
+    const L=new Array(totalSteps).fill(0), B=new Array(totalSteps).fill(0),
+          A=new Array(totalSteps).fill(0), LL=new Array(totalSteps).fill(0),
+          LO=new Array(totalSteps).fill(0);
+    let step=0; /* in eighths */
+    for(const token of t.melodyStr.split(/\s+/).filter(Boolean)){
+      const parts=token.split(':');
+      const name=parts[0], dur=Math.max(0.5, Number(parts[1]||'1')||1);
+      if(name!=='R'){
+        const m=/^([A-G])(#|b)?(\d)$/.exec(name);
+        if(m){
+          const midi=SEMI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(Number(m[3])+1)*12;
+          const at16=Math.round(step*2);
+          if(at16<totalSteps){ L[at16]=midi; LL[at16]=dur*2; }
+        }
+      }
+      step+=dur;
+    }
+    for(let bar=0;bar<t.bars;bar++){
+      const chord=t.chords[bar%t.chords.length];
+      const root=chord[0], tones=chord[1]==='maj'?[0,4,7]:[0,3,7];
+      B[bar*16]=root; /* pad root (scheduler adds the octave) */
+      for(let i=0;i<16;i+=2) A[bar*16+i]=root+24+tones[(i/2)%3===2?2:(i/2)%2];
+    }
+    t._pat={lead:L,bass:B,arp:A,leadLen:LL,total:totalSteps};
+    return t._pat;
+  }
   if(t.melody){
     /* expand [note,beats] into 16th steps */
     let s = 0; const seq = [];
@@ -755,18 +1355,18 @@ const Music = {
     else if(this.context==='zen') this.queue=ZEN_TRACKS.slice();
     else if(this.context==='boss') this.queue=BOSS_TRACKS.slice();
     else {
+      /* Interleave January's ten new tracks with the eighteen
+         classics, one for one, so a run hears the new songs early
+         (main theme, then Red Rock Radio) instead of after the
+         whole back catalogue. Once the new tracks run out, the
+         remaining classics play through. The look toggle never
+         touches the rotation. */
       this.queue=[];
-      if(holiday){
-        for(let i=0;i<GAMEPLAY.length;i++){
-          this.queue.push(GAMEPLAY[i]);
-          if(i<XMAS_TRACKS.length*2 && i%2===0) this.queue.push(XMAS_TRACKS[(i/2)%XMAS_TRACKS.length]);
-        }
-        /* every-other slots fit 9 carols against 18 gameplay tracks; any
-           carols beyond those slots ride at the end of the cycle so the
-           whole Christmas set rotates instead of the last one dropping out */
-        const placed=Math.ceil(GAMEPLAY.length/2);
-        for(let j=placed;j<XMAS_TRACKS.length;j++) this.queue.push(XMAS_TRACKS[j]);
-      } else this.queue=GAMEPLAY.slice();
+      const longest=Math.max(GAMEPLAY.length,NEW_TRACKS.length);
+      for(let i=0;i<longest;i++){
+        if(GAMEPLAY[i]) this.queue.push(GAMEPLAY[i]);
+        if(NEW_TRACKS[i]) this.queue.push(NEW_TRACKS[i]);
+      }
     }
     if(this.idx>=this.queue.length) this.idx=0;
   },
@@ -777,16 +1377,6 @@ const Music = {
     if(AC && !keepTrack) this.startTrack(this.queue[0]);
     else if(!AC){ this.track=this.queue[0]; updateNowPlaying(); }
     applyMusicGain(); /* menu music scales proportionally to in-game music */
-  },
-  refreshHoliday(){
-    const wasXmas = this.track && this.track.cat==='Christmas';
-    this.buildQueue();
-    if(AC && (wasXmas && !holiday)) this.startTrack(this.queue[this.idx%this.queue.length]);
-    else if(AC && holiday && this.context==='game' && !wasXmas){
-      /* slip a carol in next without cutting the current song */
-      const pos=this.queue.indexOf(this.track);
-      if(pos>=0) this.idx=pos;
-    }
   },
   startTrack(t){
     this.track=t; this.step=0; this.loops=0;
@@ -1080,7 +1670,7 @@ function scheduleMusic(){
        Before, each layer swung by a different fraction with its own
        jitter, so instruments flammed against each other and the arp
        galloped. Zen leans furthest; boss tracks stay tightest. */
-    const swing = (t.soft ? 0.06 : t.cat==='Boss' ? 0.025 : 0.04) * stepDur * 2;
+    const swing = (t.groove==='swing' ? 0.2 : t.soft ? 0.06 : t.cat==='Boss' ? 0.025 : 0.04) * stepDur * 2;
     const offbeat = inBar%4===2;
     const stepAt = at + (offbeat?swing:0);
     /* Sixteenth midpoint: for an even step, halfway to the next eighth
@@ -1097,21 +1687,17 @@ function scheduleMusic(){
     if(pat.lead[s]){
       const leadLen = pat.leadLen ? pat.leadLen[s] : 0;
       const leadDur = leadLen ? leadLen*stepDur*0.92 : stepDur*3.2;
-      const accent = (inBar===0?1.06:inBar===8?1.02:offbeat?0.94:1) * grooveVelocity(s,1);
+      const accent = (inBar===0?1.06:inBar===8?1.02:offbeat?0.94:1) * (leadLen>=8?1.04:1) * grooveVelocity(s,1);
       const leadVol = (t.soft ? 0.06 : t.wave==='triangle' ? 0.082 : t.wave==='sawtooth' ? 0.07 : 0.067) * accent;
       musicLead(pat.lead[s], leadAt, leadDur, t.wave, leadVol);
-      if(t.cat==='Christmas'){
-        /* Bell doubling an octave up, soft fifth partial. */
-        musicNote(bus.lead, midiHz(pat.lead[s]+12), leadAt, Math.min(leadDur,0.42), 'sine', 0.015, {pan:0.18});
-        musicNote(bus.lead, midiHz(pat.lead[s]+19), leadAt, Math.min(leadDur,0.26), 'sine', 0.006, {pan:-0.12});
-      }
     }
     /* Warm pad at the top of each bar: detuned root/fifth/octave pairs
        spread across the field, slow attack, released into the reverb.
        Root/fifth only, so it never clashes with the chord quality. */
     if(inBar===0 && pat.bass[s]){
       const rootMidi = pat.bass[s]+12;
-      [0,7,12].forEach((toneOff,i)=>{
+      const padTones = t.chords ? (t.chords[bar%t.chords.length][1]==='maj'?[0,4,7]:[0,3,7]) : [0,7,12];
+      padTones.forEach((toneOff,i)=>{
         const pan = [-0.38,0,0.38][i];
         for(const detune of [-6,6]){
           musicNote(bus.pad, midiHz(rootMidi+toneOff), at, stepDur*16.8, 'triangle',
@@ -1121,13 +1707,47 @@ function scheduleMusic(){
         }
       });
     }
-    /* Bass: same written roots, fuller voice, under the lead. */
-    if(pat.bass[s]){
+    /* Bass: same written roots, fuller voice, under the lead.
+       January's groove tracks move their own way (eighth-note grid):
+       driving root eighths for the desert/surf band, a walking line
+       for swing and the soft tracks, octave eighths for disco,
+       syncopated pops for funk and synth-pop. */
+    if(t.groove){
+      if(inBar%2===0){
+        const e8=inBar/2, groove=t.groove;
+        const bassSteps =
+          groove==='swing'||groove==='soft' ? {0:0,2:7,4:0,6:2}
+          : groove==='disco' ? {0:0,1:12,2:0,3:12,4:0,5:12,6:0,7:12}
+          : groove==='funk' ? {0:0,2:12,3:0,4:0,6:7,7:12}
+          : groove==='four' ? {0:0,2:0,3:12,4:0,6:7,7:12}
+          : inten>=3 ? {0:0,1:0,2:0,3:0,4:0,5:0,6:7,7:0}
+          : {0:0,2:0,4:0,6:7};
+        const offset=bassSteps[e8];
+        if(offset!==undefined){
+          const root=t.chords[bar%t.chords.length][0];
+          const accent=(offset===0?1:offset===7?0.9:0.8)*(e8%2===1?0.72:1)*grooveVelocity(s,2);
+          musicBass(root+offset, bassAt, stepDur*1.96, 0.052*accent);
+        }
+      }
+    } else if(pat.bass[s]){
       musicBass(pat.bass[s], bassAt, stepDur*3.4,
         (t.soft?0.04:0.052) * grooveVelocity(s,2));
     }
-    /* Arpeggio: two-oscillator pluck, alternating pan. */
-    if(inten>=3 && pat.arp[s] && s%2===0){
+    /* Top layer: synth-led tracks arpeggiate chord tones around the
+       lead; guitar-band tracks (desert, surf, harmonica) strum short
+       chord stabs on the offbeats instead, so the band stays a band
+       when the level climbs. */
+    if(t.noArp && inten>=3 && inBar%4===2){
+      const chord=t.chords[bar%t.chords.length];
+      const tones=chord[1]==='maj'?[0,4,7]:[0,3,7];
+      const vol=0.011*(inBar===14?1.18:1)*grooveVelocity(s,7);
+      tones.forEach((toneOff,i)=>{
+        musicNote(bus.arp, midiHz(chord[0]+12+toneOff), stepAt, stepDur*1.1, 'triangle', vol,
+          {pan:[-0.3,0,0.3][i], filterFreq:2600, filterEnd:1500});
+      });
+      musicNote(bus.arp, midiHz(chord[0]+19), stepAt, stepDur*0.8, 'square', vol*0.42,
+        {pan:0.18, filterFreq:3400});
+    } else if(inten>=3 && pat.arp[s] && s%2===0){
       const arpAt = stepAt;
       const vol = 0.02 * grooveVelocity(s,7);
       const pan = (s/2)%2===0 ? -0.26 : 0.26;
@@ -1140,36 +1760,57 @@ function scheduleMusic(){
        eighths; ghost snare, open hat, phrase crash and a tom fill at
        full intensity. */
     if(!t.soft && inten>=2){
-      if(inBar===0 || inBar===8 || (inten>=4 && inBar===14)){
-        musicKick(drumAt,
-          (inBar===14?0.082:0.1) * grooveVelocity(s,3));
-      }
-      if(inBar===4 || inBar===12){
-        musicSnare(drumAt, 0.052*grooveVelocity(s,4));
-      }
-      if(inten>=4 && inBar===10) musicSnare(drumAt, 0.017);
-      if(s%2===0){
-        const hatPan = inBar%4===0 ? -0.18 : 0.18;
-        musicHat(drumAt,
-          (inBar%4===0?0.017:0.027)*grooveVelocity(s,5),
-          inten>=4 && inBar===14, hatPan);
+      /* Groove tracks bring their own kit pattern (eighth grid):
+         train-beat snare on every quarter, four-on-the-floor for
+         synth-pop/disco (disco hats open on the offbeats), a pushing
+         kick for drive, sparse quarters for soft. */
+      const groove=t.groove, e8=inBar/2;
+      if(groove && inBar%2===0){
+        const kicks =
+          groove==='drive' ? [0,3,4,7]
+          : groove==='four'||groove==='disco' ? [0,2,4,6]
+          : groove==='funk' ? [0,3,6]
+          : groove==='surf' ? [0,4,6]
+          : [0,4];
+        if(kicks.includes(e8)) musicKick(drumAt, 0.1*grooveVelocity(s,3));
+        const snares = groove==='train' ? [0,2,4,6] : [2,6];
+        if(snares.includes(e8))
+          musicSnare(drumAt, (groove==='train'&&e8%4===0?0.04:0.052)*grooveVelocity(s,4));
+        if((inten>=4||groove==='funk') && e8===5) musicSnare(drumAt, 0.017); /* ghost */
+        const hatPan = e8%2===0 ? -0.18 : 0.18;
+        if(groove==='soft'){
+          if(e8%2===0) musicHat(drumAt, 0.015*grooveVelocity(s,5), false, hatPan);
+        } else if(groove==='disco'){
+          const offHat=e8%2===1;
+          musicHat(drumAt, (offHat?0.03:0.013)*grooveVelocity(s,5), offHat, hatPan);
+        } else {
+          musicHat(drumAt, (e8%2===0?0.017:0.027)*grooveVelocity(s,5), inten>=4&&e8===7, hatPan);
+        }
+      } else if(!groove){
+        if(inBar===0 || inBar===8 || (inten>=4 && inBar===14)){
+          musicKick(drumAt,
+            (inBar===14?0.082:0.1) * grooveVelocity(s,3));
+        }
+        if(inBar===4 || inBar===12){
+          musicSnare(drumAt, 0.052*grooveVelocity(s,4));
+        }
+        if(inten>=4 && inBar===10) musicSnare(drumAt, 0.017);
+        if(s%2===0){
+          const hatPan = inBar%4===0 ? -0.18 : 0.18;
+          musicHat(drumAt,
+            (inBar%4===0?0.017:0.027)*grooveVelocity(s,5),
+            inten>=4 && inBar===14, hatPan);
+        }
       }
       if(inten>=4){
-        if(s%2===1) musicHat(midAt, 0.013*grooveVelocity(s+40,5), false, inBar%4<2?0.18:-0.18);
+        if(s%2===1 && groove!=='soft' && groove!=='disco' && groove!=='swing')
+          musicHat(midAt, 0.013*grooveVelocity(s+40,5), false, inBar%4<2?0.18:-0.18);
         if(inBar===0 && bar%4===0) musicNoise(bus.drums, at, 0.55, 0.011, 'highpass', 6000, {pan:0.1, attack:0.004});
-        if(bar%4===3 && inBar===13) musicTom(midAt, 196, 0.034, -0.22);
-        if(bar%4===3 && inBar===15) musicTom(midAt, 147, 0.038, 0.22);
+        if(groove!=='soft' && groove!=='swing'){
+          if(bar%4===3 && inBar===13) musicTom(midAt, 196, 0.034, -0.22);
+          if(bar%4===3 && inBar===15) musicTom(midAt, 147, 0.038, 0.22);
+        }
       }
-    }
-    /* Sleigh bells on Christmas tracks at every intensity: three
-       partials and a breath of noise, alternating sides. */
-    if(t.cat==='Christmas' && s%4===2){
-      const bellAt = stepAt;
-      const pan = (bar + inBar/2)%4<2 ? -0.3 : 0.3;
-      musicNote(bus.drums, 5200, bellAt, 0.09, 'sine', 0.01, {pan});
-      musicNote(bus.drums, 6900, bellAt, 0.07, 'sine', 0.007, {pan:-pan});
-      musicNote(bus.drums, 9100, bellAt, 0.045, 'sine', 0.0035, {pan});
-      musicNoise(bus.drums, bellAt, 0.028, 0.005, 'highpass', 9000, {pan});
     }
     if(t.soft && s%16===0) musicNote(bus.pad, midiHz(t.root-12), at, stepDur*14, 'sine', 0.05, {sustain:true, sustainLevel:0.7, attack:0.05, release:0.3});
     Music.step++;
@@ -1218,7 +1859,21 @@ const FIELD_X = (W - (COLS*BRICK_W + (COLS-1)*GAP)) / 2;
 const FIELD_TOP = 118;
 const PADDLE_Y = H - 54;
 const ROW_COLORS = ['#ff4fd8','#ff8a3d','#ffd75e','#2ee6a8','#37e6ff','#7c6cff','#ff5d7e','#4dff88','#ff6b35'];
-const XMAS_COLORS = ['#d7263d','#1f9d55','#f2b705','#7fd4ff','#c81e2b','#159947','#ffd75e','#a8e6ff','#b3122e'];
+/* New Year palette (v34): brick colors remap at draw time, so
+   toggling the look mid-game recolors the field instantly with no
+   state change. Midnight and gold, with confetti brights. */
+const NEW_YEAR_COLORS = {
+  '#ff4fd8':'#e879f9', /* pink -> fuchsia */
+  '#ff8a3d':'#f59e0b', /* orange -> gold */
+  '#ffd75e':'#facc15', /* amber -> champagne */
+  '#2ee6a8':'#2dd4bf', /* mint -> teal */
+  '#37e6ff':'#38bdf8', /* cyan -> midnight sky */
+  '#7c6cff':'#a78bfa', /* violet -> violet */
+  '#ff5d7e':'#fb7185', /* rose -> rose */
+  '#4dff88':'#84cc16', /* green -> confetti lime */
+  '#ff6b35':'#f59e0b'  /* ember -> gold */
+};
+function newYearColor(color){ return NEW_YEAR_COLORS[color] || color; }
 const POWERS = [
   {id:'wide',   label:'W',  color:'#37e6ff', name:'Wide paddle'},
   {id:'multi',  label:'×3', color:'#ff4fd8', name:'Multi-ball'},
@@ -1241,8 +1896,7 @@ let G = null;             /* current game */
 let screen = 'menu';      /* menu | playing | paused | over */
 let selectedMode = 'infinity';
 let banner = null;        /* {text, sub, t} */
-let snow = [], stars = [];
-for(let i=0;i<90;i++) snow.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,s:18+Math.random()*42,ph:Math.random()*TAU});
+let stars = [];
 for(let i=0;i<70;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.4,ph:Math.random()*TAU});
 
 function newGame(mode){
@@ -1252,7 +1906,7 @@ function newGame(mode){
     mode, score:0, lives: mode==='daily' ? (twist==='life'?3:2) : 3, level:1, wave:1, cycle:1, bossIdx:0,
     time:0, levelTime:0, blitzTime:180, combo:0, bestCombo:0,
     fever:0, feverTime:0, bricks:[], balls:[], capsules:[], orbs:[], bolts:[],
-    particles:[], floaters:[], boss:null, shake:0, flash:0,
+    particles:[], floaters:[], shells:[], eventBanner:'', boss:null, shake:0, flash:0,
     paddle:{x:W/2, w:92, stun:0, shrink:0},
     powers:{wide:0,fire:0,laser:0,slow:0,magnet:0,shield:0},
     laserCd:0, dropTimer:0, rowsDropped:0, waveDrops:0, dailySeed,
@@ -1340,7 +1994,7 @@ function genDailyBricks(level){
   const bombP = 0.055, regenP = 0.06, gemP = 0.03;
   const armorP = Math.min(0.1+eff*0.035, 0.45);
   const bricks=[];
-  const palette = holiday?XMAS_COLORS:ROW_COLORS;
+  const palette = ROW_COLORS;
   for(let r=0;r<rows;r++){
     for(let c=0;c<COLS;c++){
       let include=true;
@@ -1409,7 +2063,7 @@ function genBricks(level){
         const maxHp = zen?2:Math.min(5, 2+Math.floor(level/3));
         hp = 2 + Math.floor(rng()*(maxHp-1));
       }
-      const palette = holiday?XMAS_COLORS:ROW_COLORS;
+      const palette = ROW_COLORS;
       bricks.push(makeBrick(col,row,{type,hp,sway:swayRows.has(row),color:palette[row%palette.length]}));
     }
   }
@@ -1436,7 +2090,7 @@ function guardBrickField(bricks){
   const occupied = bricks.filter(b=>b && isFinite(b.x) && isFinite(b.y) && (b.alive || b.regenT>0));
   if(!occupied.some(b=>b.type==='steel')) return;
   if(!occupied.some(b=>b.alive && b.type!=='steel')) return;
-  const palette = holiday?XMAS_COLORS:ROW_COLORS;
+  const palette = ROW_COLORS;
   const recolor = b=>{ b.color = palette[((b.row%palette.length)+palette.length)%palette.length]; };
   for(let c=0;c<COLS;c++){
     const column = occupied.filter(b=>b.col===c).sort((a,b)=>b.row-a.row);
@@ -1601,7 +2255,7 @@ function spawnNumberRow(rowIdx, pressure){
       ? Math.min(hpCap, minNum + Math.floor(rng()*hpSpread))
       : 1;
     const opts = type==='steel' ? {type, hp:Infinity} : {type, value:base};
-    opts.color = (holiday?XMAS_COLORS:ROW_COLORS)[Math.floor(rng()*ROW_COLORS.length)];
+    opts.color = ROW_COLORS[Math.floor(rng()*ROW_COLORS.length)];
     const b = makeBrick(col,rowIdx,opts);
     b.climbT = Math.random()*climbInterval();
     G.bricks.push(b);
@@ -1612,12 +2266,25 @@ function spawnNumberRow(rowIdx, pressure){
      so the row can always be cleared. */
   if(!spawnedBreakable){
     const b = makeBrick(0,rowIdx,{type:'number', value:2,
-      color:(holiday?XMAS_COLORS:ROW_COLORS)[Math.floor(rng()*ROW_COLORS.length)]});
+      color:ROW_COLORS[Math.floor(rng()*ROW_COLORS.length)]});
     b.climbT = Math.random()*climbInterval();
     G.bricks.push(b);
   }
 }
-function showBanner(text, sub){ banner = {text, sub:sub||'', t:0}; }
+let bannerQueue = [];
+function showBanner(text, sub, dur){ banner = {text, sub:sub||'', t:0, dur:dur||1.9}; }
+/* Event banners queue behind whatever is showing (a level-clear
+   banner landing in the same moment can't overwrite a mission
+   callout) and hold a little longer. */
+function showEventBanner(text, dur){
+  if(banner) bannerQueue.push({text:text, sub:'', t:0, dur:dur||2.2});
+  else showBanner(text,'',dur||2.2);
+}
+function advanceBanner(dt){
+  if(!banner) return;
+  banner.t+=dt;
+  if(banner.t>=banner.dur) banner=bannerQueue.shift()||null;
+}
 
 /* ---------------- first-encounter cues (v15) ---------------- */
 /* Exact live wordings; each cue shows once ever per brick kind,
@@ -1679,6 +2346,88 @@ function burst(x,y,color,n,speed){
     G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:0,life:.45+Math.random()*.5,color,r:1.6+Math.random()*2.6});
   }
   if(G.particles.length>340) G.particles.splice(0,G.particles.length-340);
+}
+/* Fireworks on a level clear (v34): shells launch from the bottom
+   of the arena in a staggered volley and burst over the new field
+   while the player lines up the next launch. Pure celebration — no
+   score, no mechanics — in every mode and either look, with a
+   single gentle shell under reduced-motion. */
+const FIREWORK_COLORS = ['#facc15','#fb7185','#38bdf8','#a78bfa','#84cc16','#e879f9','#f59e0b'];
+function spawnFireworks(count){
+  if(!G) return;
+  const shells=reducedMotion?1:(count||4);
+  for(let i=0;i<shells;i++){
+    const spread=shells===1?0.5:i/(shells-1);
+    G.shells.push({
+      x:clamp(W*(0.16+0.68*spread)+(Math.random()*32-16),30,W-30),
+      y:H-22, vy:-(510+Math.random()*140),
+      targetY:120+Math.random()*175,
+      color:FIREWORK_COLORS[i%FIREWORK_COLORS.length],
+      delay:i*0.16
+    });
+  }
+}
+/* Count event mission progress. Only while the event is live by
+   the player's local date — checked fresh here, so a run crossing
+   midnight into (or out of) the window counts exactly the play
+   inside it — and never in Zen. Milestones float up in play; a
+   finished mission banners; finishing the last one completes the
+   event with a barrage. */
+function applyEventProgress(mission, next, missionJustDone){
+  const eventJustComplete=missionJustDone&&eventComplete(CURRENT_EVENT,next)&&next.completedAt===null;
+  if(eventJustComplete) next.completedAt=localDateStr();
+  eventProgress=next;
+  saveEventProgress(next);
+  /* Bricks land many times a second in a fever rally; the cards and
+     pill sync every 10 bricks (and on every level/boss/day/milestone). */
+  if(mission.id!=='bricks'||missionJustDone||next.bricks%10===0) refreshEventCards();
+  if(eventJustComplete){
+    G.eventBanner=CURRENT_EVENT.name.toUpperCase()+' COMPLETE!';
+    showEventBanner(G.eventBanner,3);
+    sfx('fever');
+    spawnFireworks(7);
+  }else if(missionJustDone){
+    G.eventBanner='✦ MISSION COMPLETE — '+mission.label.toUpperCase()+' ✦';
+    showEventBanner(G.eventBanner,2.2);
+    sfx('fever');
+  }else if(mission.id==='bricks'&&next.bricks%100===0){
+    floater(W/2,H/2-92,'✦ '+CURRENT_EVENT.name.toUpperCase()+' · '+fmt(next.bricks)+'/'+fmt(mission.target)+' BRICKS','#fbbf24');
+  }else if(mission.id==='levels'){
+    floater(W/2,H/2+36,'✦ '+CURRENT_EVENT.name.toUpperCase()+' · '+next.levels+'/'+mission.target+' LEVELS','#fbbf24');
+  }else if(mission.id==='bosses'){
+    floater(W/2,H/2-92,'✦ '+CURRENT_EVENT.name.toUpperCase()+' · '+next.bosses+'/'+mission.target+' BOSSES','#fbbf24');
+  }else if(mission.id==='days'){
+    floater(W/2,H/2+64,'✦ '+CURRENT_EVENT.name.toUpperCase()+' · '+next.days+'/'+mission.target+' DAYS PLAYED','#fbbf24');
+  }
+}
+/* The days mission: playing a non-Zen run on a local date inside
+   the event window counts that date once, however many runs
+   follow. Called when a run starts, when a paused run resumes,
+   and from recordEventProgress — so a run crossing midnight counts
+   the new day as soon as play continues into it. */
+function recordEventDay(){
+  if(!G||G.mode==='zen') return;
+  const date=localDateStr();
+  if(eventPhaseFor(CURRENT_EVENT,date)!=='active') return;
+  const mission=CURRENT_EVENT.missions.find(m=>m.id==='days');
+  if(!mission) return;
+  const prev=eventProgress;
+  if(prev.playedDates.includes(date)) return;
+  const playedDates=prev.playedDates.concat([date]).sort();
+  const next=Object.assign({},prev,{playedDates:playedDates,days:Math.min(mission.target,playedDates.length)});
+  applyEventProgress(mission,next,next.days>=mission.target);
+}
+function recordEventProgress(missionId, amount){
+  if(!G||G.mode==='zen') return;
+  if(eventPhaseFor(CURRENT_EVENT,localDateStr())!=='active') return;
+  recordEventDay(); /* any counted play is also a played day */
+  const mission=CURRENT_EVENT.missions.find(m=>m.id===missionId);
+  if(!mission||missionId==='days') return;
+  const prev=eventProgress;
+  if(prev[missionId]>=mission.target) return;
+  const next=Object.assign({},prev);
+  next[missionId]=Math.min(mission.target,prev[missionId]+(amount||1));
+  applyEventProgress(mission,next,next[missionId]>=mission.target);
 }
 function addFever(n){
   if(G.feverTime>0) return;
@@ -1764,7 +2513,7 @@ function damageBrick(b, dmg, chain){
   if(b.value>0) b.value = Math.max(0, b.hp); /* number = hits left */
   if(b.hp>0){ sfx('crack'); return; }
   b.alive=false;
-  G.bricksBroken++; G.combo++; G.bestCombo=Math.max(G.bestCombo,G.combo);
+  G.bricksBroken++; recordEventProgress('bricks'); G.combo++; G.bestCombo=Math.max(G.bestCombo,G.combo);
   const c = brickCenter(b);
   let base = 50 + (b.maxHp-1)*30;
   if(b.type==='gold'){ base=G.twist==='gems'?600:300; addFever(16); } /* v30: Tuesday's twist — gem bricks pay double (Daily only) */
@@ -1829,8 +2578,11 @@ function killBoss(){
   G.shake=9; G.flash=0.4; sfx('bossDie');
   addScore(1500 + boss.cycle*500, boss.x, boss.y);
   dropCapsule(boss.x,boss.y+30, ['life','multi','fire','laser'][Math.floor(Math.random()*4)]);
+  recordEventProgress('bosses');
   G.boss=null; G.orbs=[];
   if(G.mode==='bossrush'){
+    recordEventProgress('levels'); /* next boss drops in: a level clear */
+    spawnFireworks(4);
     G.bossIdx++;
     if(G.bossIdx>=5){ G.bossIdx=0; G.cycle++; showBanner('Cycle '+G.cycle,'They return meaner'); }
     /* ball + power timers stay live between bosses */
@@ -1854,11 +2606,14 @@ function levelCleared(){
   /* v30: clearing Daily level 3 banks the day. The run then continues
      endless for score; the streak counts consecutive goal completions,
      once per day — a same-day replay banks nothing new. */
-  if(G.mode==='daily' && G.level===3){
+  const dailyJustCompleted=G.mode==='daily' && G.level===3;
+  if(dailyJustCompleted){
     const banked=bankDailyCompletion();
     G.dailyDone=true; G.dailyStreak=banked.streak;
     showBanner('DAILY COMPLETE', banked.first ? 'Day banked · '+banked.streak+'-day streak' : 'Already banked today · '+banked.streak+'-day streak');
   }
+  recordEventProgress('levels');
+  spawnFireworks(dailyJustCompleted?6:4);
   updateHUD();
 }
 
@@ -1877,7 +2632,7 @@ function update(dt){
       }
     }
   }
-  if(banner){ banner.t+=dt; if(banner.t>1.9) banner=null; }
+  advanceBanner(dt);
   G.shake=Math.max(0,G.shake-dt*26);
   G.flash=Math.max(0,G.flash-dt*1.6);
   /* timers */
@@ -1926,15 +2681,56 @@ function update(dt){
     }
   }
   G.bricks=G.bricks.filter(b=>b.alive||b.regenT>0);
-  /* particles & floaters */
-  for(const p of G.particles){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=340*dt; }
-  G.particles=G.particles.filter(p=>p.t<p.life);
-  for(const f of G.floaters){ f.t+=dt; f.y-=(f.small?18:42)*dt; }
-  G.floaters=G.floaters.filter(f=>f.t<(f.small?0.85:1.05));
+  updateFx(dt);
   /* level clear */
   if((G.mode==='infinity'||G.mode==='daily'||G.mode==='blitz'||G.mode==='zen') && !G.boss && G.balls.length && remainingBricks()===0){
     levelCleared();
   }
+}
+/* Particles, firework shells and floaters. Shells rise and burst
+   even while the ball sits held for the next launch — or under the
+   pause overlay. A shell bursts at its target height into two
+   rings of sparks: a bright outer ring in its color and a slower
+   inner ring mixed with white and gold. Firework sparks fall
+   slower than brick debris, drag against the air, and draw as
+   glowing streaks instead of dots. */
+function updateFx(dt){
+  for(const p of G.particles){
+    p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+    p.vy+=(p.grav!=null?p.grav:340)*dt;
+    if(p.spark){ const drag=Math.max(0,1-1.5*dt); p.vx*=drag; p.vy*=drag; }
+  }
+  G.particles=G.particles.filter(p=>p.t<p.life);
+  if(G.shells.length){
+    const stillFlying=[];
+    for(const shell of G.shells){
+      if(shell.delay>0){ shell.delay-=dt; stillFlying.push(shell); continue; }
+      shell.y+=shell.vy*dt;
+      shell.vy+=320*dt; /* the climb eases as it nears the burst */
+      if(G.particles.length<650){
+        G.particles.push({x:shell.x+(Math.random()*4-2),y:shell.y+4,
+          vx:Math.random()*28-14,vy:40+Math.random()*55,t:0,life:0.25+Math.random()*0.2,
+          color:'#fde68a',r:1.2+Math.random(),grav:60,spark:true});
+      }
+      if(shell.y>shell.targetY&&shell.vy<-60){ stillFlying.push(shell); continue; }
+      const sparkCount=reducedMotion?20:46;
+      for(let i=0;i<sparkCount;i++){
+        const inner=i%3===2;
+        const angle=i/sparkCount*TAU+(Math.random()*0.12-0.06);
+        const speed=inner?70+Math.random()*80:175+Math.random()*125;
+        G.particles.push({x:shell.x,y:shell.y,
+          vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+          t:0,life:0.85+Math.random()*0.7,
+          color:inner&&i%6===2?'#fff7ed':inner?'#fde68a':shell.color,
+          r:1.7+Math.random()*1.3,grav:235,spark:true});
+      }
+      /* The flash at the heart of the burst. */
+      G.particles.push({x:shell.x,y:shell.y,vx:0,vy:0,t:0,life:0.16,color:'#fff7ed',r:13,grav:0,spark:true});
+    }
+    G.shells=stillFlying;
+  }
+  for(const f of G.floaters){ f.t+=dt; f.y-=(f.small?18:42)*dt; }
+  G.floaters=G.floaters.filter(f=>f.t<(f.small?0.85:1.05));
 }
 function updateRising(dt){
   G.dropTimer-=dt;
@@ -1969,6 +2765,8 @@ function updateRising(dt){
       G.waveDrops = 0;
       G.wave++; G.level=G.wave;
       showBanner('Wave '+G.wave,'');
+      recordEventProgress('levels');
+      spawnFireworks(3);
       addScore(300);
       Music.intensity=clamp(1+Math.floor(G.wave/2),1,5);
     }
@@ -2051,7 +2849,7 @@ function collideBall(ball){
     ball.vx=Math.cos(ang)*sp; ball.vy=Math.sin(ang)*sp;
     ball.y=PADDLE_Y-r-0.5;
     sfx('paddle',Math.abs(rel)*4);
-    burst(ball.x,PADDLE_Y,holiday?'#ffd75e':'#37e6ff',5,110);
+    burst(ball.x,PADDLE_Y,lookOn()?'#fbbf24':'#37e6ff',5,110);
   }
   /* boss */
   const boss=G.boss;
@@ -2306,6 +3104,9 @@ function endGame(title){
   $('endBest').textContent = 'Personal best: '+fmt(bestOf(G.mode))+' · Best combo ×'+G.bestCombo;
   $('endTop5Title').textContent = 'Your top 5 — '+modeById(G.mode).name;
   $('endTop5Body').innerHTML = top5HTML(G.mode);
+  shareState='';
+  refreshEventCards(); refreshShareZone(); refreshCommunity();
+  loadSupabaseStats();
   showOverlay('endOv');
   refreshMenu();
 }
@@ -2317,19 +3118,48 @@ function rr(x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
 function drawBackground(t){
+  const ny=lookOn();
   const g=ctx.createLinearGradient(0,0,0,H);
-  if(holiday){ g.addColorStop(0,'#06281a'); g.addColorStop(.6,'#041a10'); g.addColorStop(1,'#020d07'); }
+  if(ny){ g.addColorStop(0,'#1d1145'); g.addColorStop(.55,'#100a30'); g.addColorStop(1,'#070714'); }
   else { g.addColorStop(0,'#0b1030'); g.addColorStop(.6,'#070a22'); g.addColorStop(1,'#04050f'); }
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  if(holiday){
-    if(!reducedMotion){
-      ctx.fillStyle='rgba(255,255,255,.9)';
-      for(const s of snow){
-        const y=(s.y + t*s.s)%H, x=s.x+Math.sin(t*.8+s.ph)*12;
-        ctx.globalAlpha=.35+.45*Math.abs(Math.sin(t+s.ph));
-        ctx.beginPath(); ctx.arc(x,y,s.r,0,TAU); ctx.fill();
+  if(ny){
+    /* Starfield and slow ambient fireworks behind the bricks —
+       deterministic from the clock, no state, frozen mid-burst
+       under reduced-motion. (Level-clear shells burst in front.) */
+    const skyTime=reducedMotion?1.4:t;
+    for(let i=0;i<70;i++){
+      const seedA=Math.sin(i*91.7)*24634.6345, seedB=Math.sin(i*157.3)*17543.1234;
+      const fracA=seedA-Math.floor(seedA), fracB=seedB-Math.floor(seedB);
+      const twinkle=reducedMotion?0.7:0.35+0.65*(0.5+0.5*Math.sin(skyTime*2.1+i*1.93));
+      ctx.globalAlpha=(0.25+fracA*0.6)*twinkle;
+      ctx.fillStyle=i%5===0?'#fde68a':'#e0e7ff';
+      ctx.beginPath();
+      ctx.arc(fracA*W,fracB*H*0.72,0.8+fracB*1.3,0,TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    const bursts=[
+      {x:76,y:104,color:'#facc15',offset:0},
+      {x:404,y:84,color:'#e879f9',offset:1.15},
+      {x:240,y:142,color:'#38bdf8',offset:2.3}
+    ];
+    for(const burst of bursts){
+      const cycle=3.4, phase=((skyTime+burst.offset)%cycle)/cycle;
+      if(phase>0.62) continue;
+      const radius=8+phase*52, alpha=(1-phase/0.62)*0.75;
+      ctx.save();
+      ctx.globalAlpha=alpha;
+      ctx.strokeStyle=burst.color; ctx.shadowColor=burst.color; ctx.shadowBlur=8;
+      ctx.lineWidth=1.8; ctx.lineCap='round';
+      for(let i=0;i<14;i++){
+        const a=i/14*TAU+burst.offset, droop=phase*phase*16;
+        ctx.beginPath();
+        ctx.moveTo(burst.x+Math.cos(a)*radius*0.55,burst.y+Math.sin(a)*radius*0.55+droop*0.4);
+        ctx.lineTo(burst.x+Math.cos(a)*radius,burst.y+Math.sin(a)*radius+droop);
+        ctx.stroke();
       }
-      ctx.globalAlpha=1;
+      ctx.restore();
     }
   } else {
     ctx.fillStyle='#bcd2ff';
@@ -2341,34 +3171,6 @@ function drawBackground(t){
     ctx.strokeStyle='rgba(70,100,255,.10)'; ctx.lineWidth=1;
     for(let x=40;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,40); ctx.lineTo(x,H); ctx.stroke(); }
     for(let y=80;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-  }
-  if(holiday) drawStringLights(t);
-}
-function drawStringLights(t){
-  const cols=['#ff4757','#ffd75e','#2ee66b','#37e6ff','#ff8ae2','#ffb35c'];
-  for(let row=0;row<2;row++){
-    const yBase=10+row*17, sag=15-row*3;
-    ctx.strokeStyle='rgba(16,70,40,.95)'; ctx.lineWidth=1.6;
-    ctx.beginPath();
-    for(let x=0;x<=W;x+=8){
-      const y=yBase+Math.sin(x/W*Math.PI*3+row*1.3)*sag*0.45+sag*0.55;
-      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    const n=15;
-    for(let i=0;i<n;i++){
-      const x=(i+0.5)*W/n;
-      const y=yBase+Math.sin(x/W*Math.PI*3+row*1.3)*sag*0.45+sag*0.55;
-      const c=cols[(i+row*3)%cols.length];
-      const tw=reducedMotion?0.9:0.55+0.45*Math.sin(t*3.2+i*1.7+row*2);
-      ctx.save();
-      ctx.globalAlpha=tw;
-      ctx.shadowColor=c; ctx.shadowBlur=13;
-      ctx.fillStyle=c;
-      ctx.beginPath(); ctx.arc(x,y+6,3.6,0,TAU); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle='#0d3a22'; ctx.fillRect(x-1.6,y,3.2,4);
-    }
   }
 }
 function drawBrick(b,t){
@@ -2382,7 +3184,7 @@ function drawBrick(b,t){
     return;
   }
   ctx.save();
-  let fill=b.color;
+  let fill=lookOn()?newYearColor(b.color):b.color;
   if(b.type==='steel') fill='#5b6b8c';
   if(b.type==='gold') fill='#f2b705';
   if(b.type==='bomb') fill='#2a2f45';
@@ -2433,17 +3235,17 @@ function drawBrick(b,t){
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(fmt(b.value),x+b.w/2,y+b.h/2+1);
   }
-  if(holiday){
-    ctx.fillStyle='rgba(255,255,255,.95)';
-    ctx.beginPath();
-    ctx.moveTo(x+1,y+5);
-    for(let i=0;i<=4;i++) ctx.quadraticCurveTo(x+1+(b.w-2)*(i/4)+3,y-1.5,x+1+(b.w-2)*((i+0.5)/4),y+4.5);
-    ctx.lineTo(x+b.w-1,y+5); ctx.closePath(); ctx.fill();
+  if(lookOn()){
+    /* Gold foil strip along the top edge, with a sparkle tick. */
+    ctx.fillStyle='rgba(253,224,71,.95)';
+    rr(x+1.5,y+0.5,b.w-3,4,2); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.9)';
+    ctx.fillRect(x+b.w*0.72,y+1.2,5,1.6);
   }
   if(b.type==='bomb'){
     /* v15: big black bomb with a lit fuse and flickering spark, inside a
-       pulsing red outline — drawn AFTER the snow cap so it stays visible
-       with the Christmas skin on. */
+       pulsing red outline — drawn AFTER the foil strip so it stays
+       visible with the New Year look on. */
     const cx=x+b.w/2, cy=y+b.h/2;
     const pulse=0.55+0.35*Math.sin(t*6);
     ctx.save();
@@ -2530,7 +3332,7 @@ function drawBoss(t){
     ctx.fillStyle='rgba(55,230,255,.10)';
     rr(x-9,y-9,b.w+18,b.h+18,17); ctx.fill();
   }
-  if(holiday) drawSantaHat(b.x+34,y-2);
+  if(lookOn()) drawPartyHat(x+b.w-34,y-2);
   ctx.restore();
   /* name + hp bar */
   ctx.save();
@@ -2545,33 +3347,57 @@ function drawBoss(t){
   ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1; rr(bx,by,bw,10,5); ctx.stroke();
   ctx.restore();
 }
-function drawSantaHat(cx,cy){
+function drawPartyHat(hatX,hatY){
+  /* Party hat perched on the boss brick: violet cone, gold stripes,
+     gold brim, pom on top. It did not ask for this. */
   ctx.save();
-  ctx.translate(cx,cy); ctx.rotate(0.22);
-  ctx.fillStyle='#d7263d';
+  ctx.shadowColor='rgba(167,139,250,.85)'; ctx.shadowBlur=10;
+  ctx.fillStyle='#7c3aed';
   ctx.beginPath();
-  ctx.moveTo(-24,2); ctx.quadraticCurveTo(-6,-30,20,-32);
-  ctx.quadraticCurveTo(34,-24,30,-8); ctx.quadraticCurveTo(12,-2,-24,2);
+  ctx.moveTo(hatX-16,hatY); ctx.lineTo(hatX+3,hatY-36); ctx.lineTo(hatX+17,hatY);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#fff';
-  rr(-27,-3,58,10,5); ctx.fill();
-  ctx.beginPath(); ctx.arc(31,-7,7,0,TAU); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(hatX-16,hatY); ctx.lineTo(hatX+3,hatY-36); ctx.lineTo(hatX+17,hatY);
+  ctx.closePath(); ctx.clip();
+  ctx.fillStyle='rgba(250,204,21,.9)';
+  for(let sx=hatX-22;sx<hatX+22;sx+=11){
+    ctx.beginPath();
+    ctx.moveTo(sx,hatY); ctx.lineTo(sx+5,hatY);
+    ctx.lineTo(sx+19,hatY-36); ctx.lineTo(sx+14,hatY-36);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  ctx.fillStyle='#f59e0b';
+  rr(hatX-18,hatY-4,37,8,4); ctx.fill();
+  ctx.fillStyle='#fef3c7';
+  ctx.beginPath(); ctx.arc(hatX+3,hatY-37,5.5,0,TAU); ctx.fill();
   ctx.restore();
 }
 function drawPaddle(t){
   const pw=paddleWidth(), x=G.paddle.x-pw/2;
   const shakeX=G.paddle.stun>0&&!reducedMotion?(Math.random()-.5)*5:0;
   ctx.save(); ctx.translate(shakeX,0);
-  ctx.shadowColor=holiday?'#ff4757':'#37e6ff'; ctx.shadowBlur=18;
-  if(holiday){
+  ctx.shadowColor=lookOn()?'#f59e0b':'#37e6ff'; ctx.shadowBlur=18;
+  if(lookOn() && G.paddle.stun<=0){
+    const grad=ctx.createLinearGradient(x,PADDLE_Y,x,PADDLE_Y+15);
+    grad.addColorStop(0,'#fef3c7'); grad.addColorStop(.45,'#f59e0b'); grad.addColorStop(1,'#b45309');
+    ctx.fillStyle=grad;
+    rr(x,PADDLE_Y,pw,15,7.5); ctx.fill();
+    ctx.shadowBlur=0;
+    /* Confetti speckles settled on the gold paddle, clipped to it. */
     ctx.save(); rr(x,PADDLE_Y,pw,15,7.5); ctx.clip();
-    ctx.fillStyle='#fff'; ctx.fillRect(x,PADDLE_Y,pw,15);
-    ctx.fillStyle='#d7263d';
-    for(let i=-2;i<pw/13+2;i++){
-      ctx.save(); ctx.translate(x+i*13,PADDLE_Y+7.5); ctx.rotate(0.6);
-      ctx.fillRect(-3.4,-14,6.8,28); ctx.restore();
+    const speckleColors=['#fb7185','#38bdf8','#a78bfa','#84cc16','#fef3c7'];
+    for(let i=0;i<16;i++){
+      ctx.fillStyle=speckleColors[i%speckleColors.length];
+      ctx.beginPath();
+      ctx.arc(x+((i*37+9)%Math.max(1,Math.round(pw))),PADDLE_Y+3+((i*23)%8),1.7,0,TAU);
+      ctx.fill();
     }
     ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    rr(G.paddle.x-14,PADDLE_Y+3,28,3.5,2); ctx.fill();
   } else {
     const grad=ctx.createLinearGradient(x,0,x+pw,0);
     grad.addColorStop(0,'#37e6ff'); grad.addColorStop(.5,'#7c6cff'); grad.addColorStop(1,'#ff4fd8');
@@ -2599,27 +3425,28 @@ function drawBall(ball){
   for(let i=0;i<ball.trail.length;i++){
     const p=ball.trail[i], f=i/ball.trail.length;
     ctx.globalAlpha=f*0.30;
-    ctx.fillStyle=G.powers.fire>0?'#ff8a3d':(holiday?'#ff4757':'#9be9ff');
+    ctx.fillStyle=G.powers.fire>0?'#ff8a3d':(lookOn()?'#fbbf24':'#9be9ff');
     ctx.beginPath(); ctx.arc(p.x,p.y,ball.r*f*0.9,0,TAU); ctx.fill();
   }
   ctx.globalAlpha=1;
   ctx.save();
-  ctx.shadowColor=G.powers.fire>0?'#ff8a3d':(holiday?'#ff4757':'#37e6ff');
+  ctx.shadowColor=G.powers.fire>0?'#ff8a3d':(lookOn()?'#f59e0b':'#37e6ff');
   ctx.shadowBlur=17;
-  if(holiday){
-    ctx.fillStyle='#d7263d';
-    ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r+1,0,TAU); ctx.fill();
+  const grad=ctx.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,ball.r+1);
+  grad.addColorStop(0,'#ffffff');
+  grad.addColorStop(.55,G.powers.fire>0?'#fdba74':lookOn()?'#fde68a':'#a5f3fc');
+  grad.addColorStop(1,G.powers.fire>0?'#ea580c':lookOn()?'#b45309':'#0891b2');
+  ctx.fillStyle=grad;
+  ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,TAU); ctx.fill();
+  if(lookOn() && G.powers.fire<=0){
+    /* A little four-point sparkle riding the gold ball. */
     ctx.shadowBlur=0;
-    ctx.fillStyle='#f2b705';
-    ctx.fillRect(ball.x-3.4,ball.y-ball.r-5,6.8,5);
-    ctx.fillStyle='rgba(255,255,255,.85)';
-    ctx.beginPath(); ctx.arc(ball.x-3,ball.y-3,2.6,0,TAU); ctx.fill();
-  } else {
-    const grad=ctx.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,ball.r+1);
-    grad.addColorStop(0,'#ffffff');
-    grad.addColorStop(1,G.powers.fire>0?'#ff6b1a':'#37b6ff');
-    ctx.fillStyle=grad;
-    ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,TAU); ctx.fill();
+    ctx.strokeStyle='rgba(255,251,235,.95)'; ctx.lineWidth=1.5; ctx.lineCap='round';
+    const sx=ball.x-2.5, sy=ball.y-2.5;
+    ctx.beginPath();
+    ctx.moveTo(sx-4,sy); ctx.lineTo(sx+4,sy);
+    ctx.moveTo(sx,sy-4); ctx.lineTo(sx,sy+4);
+    ctx.stroke();
   }
   ctx.restore();
   if((ball.held||ball.magnet)&&screen==='playing'){
@@ -2692,19 +3519,67 @@ function draw(t){
     }
     drawPaddle(t);
     for(const ball of G.balls) drawBall(ball);
-    /* particles */
+    /* Particles. Firework sparks draw as additive glowing streaks
+       trailing behind their motion; brick debris stays simple dots.
+       Rising shells: a bright head with a short tail. */
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    ctx.lineCap='round';
     for(const p of G.particles){
-      ctx.globalAlpha=1-p.t/p.life; ctx.fillStyle=p.color;
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,TAU); ctx.fill();
+      ctx.globalAlpha=Math.max(0,1-p.t/p.life);
+      if(p.spark){
+        ctx.strokeStyle=p.color; ctx.lineWidth=p.r;
+        ctx.beginPath();
+        ctx.moveTo(p.x-p.vx*0.035,p.y-p.vy*0.035);
+        ctx.lineTo(p.x,p.y);
+        ctx.stroke();
+      }else{
+        ctx.fillStyle=p.color;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,TAU); ctx.fill();
+      }
     }
+    for(const shell of G.shells){
+      if(shell.delay>0) continue;
+      ctx.globalAlpha=0.95;
+      ctx.strokeStyle=shell.color; ctx.lineWidth=2.6;
+      ctx.beginPath();
+      ctx.moveTo(shell.x,shell.y+16); ctx.lineTo(shell.x,shell.y);
+      ctx.stroke();
+      ctx.fillStyle='#fff7ed';
+      ctx.beginPath(); ctx.arc(shell.x,shell.y,3.2,0,TAU); ctx.fill();
+    }
+    ctx.restore();
     ctx.globalAlpha=1;
+    if(lookOn()){
+      /* Confetti drifting down through the arena: deterministic
+         pieces from the clock, no state, frozen in place (still
+         festive) under reduced-motion. Light alpha so play stays
+         readable. */
+      const confettiTime=reducedMotion?40:t;
+      const confettiColors=['#facc15','#fb7185','#38bdf8','#a78bfa','#84cc16','#f59e0b'];
+      for(let i=0;i<64;i++){
+        const seedA=Math.sin(i*127.1)*43758.5453, seedB=Math.sin(i*311.7)*12543.1234;
+        const fracA=seedA-Math.floor(seedA), fracB=seedB-Math.floor(seedB);
+        const fall=34+fracB*52;
+        const fx=((fracA*W+Math.sin(confettiTime*0.9+i*1.7)*12)%W+W)%W;
+        const fy=((fracB*H+confettiTime*fall)%(H+14))-7;
+        ctx.save();
+        ctx.translate(fx,fy);
+        ctx.rotate(reducedMotion?i:confettiTime*(1.4+fracA*2.2)+i);
+        ctx.globalAlpha=0.32+fracA*0.4;
+        ctx.fillStyle=confettiColors[i%confettiColors.length];
+        ctx.fillRect(-2.8,-1.4,5.6,2.8);
+        ctx.restore();
+      }
+      ctx.globalAlpha=1;
+    }
     /* floaters */
     ctx.textAlign='center';
     for(const f of G.floaters){
       ctx.globalAlpha=Math.max(0,1-f.t/(f.small?0.85:1.05));
       ctx.font='900 '+(f.small?11:f.text.length>12?17:15)+'px system-ui';
       if(f.small){
-        /* Dark outline so the "+1" reads over bright bricks and snow. */
+        /* Dark outline so the "+1" reads over bright bricks and foil. */
         ctx.lineWidth=3; ctx.strokeStyle='rgba(5,6,20,.75)';
         ctx.strokeText(f.text,f.x,f.y);
       }
@@ -2726,10 +3601,10 @@ function draw(t){
     }
   }
   if(banner){
-    const a=banner.t<0.18?banner.t/0.18:banner.t>1.45?Math.max(0,(1.9-banner.t)/0.45):1;
+    const a=banner.t<0.18?banner.t/0.18:banner.t>banner.dur-0.45?Math.max(0,(banner.dur-banner.t)/0.45):1;
     ctx.save(); ctx.globalAlpha=a; ctx.textAlign='center';
     ctx.font='900 40px system-ui';
-    ctx.shadowColor=holiday?'#2ee66b':'#37e6ff'; ctx.shadowBlur=20;
+    ctx.shadowColor=lookOn()?'#f59e0b':'#37e6ff'; ctx.shadowBlur=20;
     ctx.fillStyle='#fff';
     ctx.fillText(banner.text,W/2,H*0.40);
     if(banner.sub){ ctx.font='700 18px system-ui'; ctx.fillStyle='#ffd75e'; ctx.fillText(banner.sub,W/2,H*0.40+32); }
@@ -2865,44 +3740,38 @@ function refreshMenu(){
   $('top5Body').innerHTML=top5HTML(selectedMode);
   $('playBtn').innerHTML='▶&nbsp; PLAY '+modeById(selectedMode).name.toUpperCase();
   refreshResumePanel();
+  refreshBugZones(); /* bug form names the selected mode */
 }
 function buildTrackList(){
-  const cats=['Launch','Gameplay','Boss','Zen','Christmas'];
-  let html='';
+  const cats=['Launch','Gameplay','Desert tribute','New originals','Boss','Zen'];
+  const catNames={Gameplay:'Classics'};
+  let html='<p style="text-align:center;font-weight:600;color:#f0abfc">♪ January update — 10 new originals in, the Christmas tracks out, still '+ALL_TRACKS.length+' total. Launch theme untouched.</p>';
   for(const cat of cats){
     const list=ALL_TRACKS.filter(t=>t.cat===cat);
-    html+='<div class="trackcat"><h3>'+cat+' ('+list.length+')</h3><ol>';
+    html+='<div class="trackcat"><h3>'+(catNames[cat]||cat)+' ('+list.length+')</h3><ol>';
     for(const t of list) html+='<li>'+t.title+'</li>';
     html+='</ol></div>';
   }
   $('trackList').innerHTML=html;
   const sum=$('soundtrackSummary'); if(sum) sum.textContent='♪ The soundtrack — '+ALL_TRACKS.length+' tracks';
 }
-function buildLights(){
-  /* v21: two strands of 15 bulbs (30 total), the second hanging lower
-     and offset by half a spacing so the bulbs interleave. The canvas
-     arena lights already run 2 x 15. */
-  const box=$('lights');
-  const cols=['#ff4757','#ffd75e','#2ee66b','#37e6ff','#ff8ae2','#ffb35c'];
-  let idx=0;
-  for(let strand=0;strand<2;strand++){
-    for(let i=0;i<15;i++,idx++){
-      const s=document.createElement('span');
-      s.className='bulb';
-      const x=(i+0.5+strand*0.5)/15.5*100;
-      s.style.left=x+'%';
-      s.style.top=(13+strand*17+Math.sin(i/14*Math.PI*3+strand*1.3)*7)+'px';
-      s.style.background=cols[idx%cols.length];
-      s.style.boxShadow='0 0 10px 2px '+cols[idx%cols.length];
-      s.style.animationDelay=(idx*0.13)+'s';
-      box.appendChild(s);
-    }
-  }
-}
 function refreshToggleButtons(){
-  for(const id of ['treeBtn','treeBtn2','treeBtn3']){
-    const el=$(id); if(el) el.classList.toggle('off',!holiday);
+  /* Sparkle toggle: lit while the New Year look is on; during the
+     event it rests (disabled, preference untouched). */
+  const active=eventActiveNow(), on=lookOn();
+  for(const id of ['sparkBtn','sparkBtn2','sparkBtn3']){
+    const el=$(id); if(!el) continue;
+    el.classList.toggle('off',!on);
+    el.disabled=active;
+    el.setAttribute('aria-pressed',String(on));
+    el.setAttribute('aria-label',active
+      ? 'New Year look on for everyone during the '+CURRENT_EVENT.name+' event'
+      : on ? 'Turn New Year look off' : 'Turn New Year look on');
+    el.title=active
+      ? 'New Year look on for the '+CURRENT_EVENT.name+' event (Jan 1–14)'
+      : on ? 'New Year look on' : 'New Year look off';
   }
+  refreshLookNote();
   /* v31: volume at zero shows the same 'off' state as muted, so a stray
      drag to zero can never hide silently. */
   const musicOff = musicMuted || musicVol===0;
@@ -2916,20 +3785,36 @@ function refreshToggleButtons(){
     el.textContent=sfxMuted?'🔔 Sounds off':'🔔 Sounds on';
   }
 }
-function applyHoliday(){
-  document.body.classList.toggle('xmas',holiday);
-  refreshToggleButtons();
-  Music.refreshHoliday();
-}
-function toggleHoliday(){
-  initAudio();
-  holiday=!holiday;
-  persistHoliday();
-  applyHoliday();
-  if(G){ /* recolor live bricks to match the skin */
-    const palette=holiday?XMAS_COLORS:ROW_COLORS;
-    G.bricks.forEach((b,i)=>{ if(b.type==='normal'||b.type==='armored'||b.type==='regen') b.color=palette[b.row%palette.length]; });
+function refreshLookNote(){
+  const el=$('lookNote'); if(!el) return;
+  if(eventActiveNow()){
+    el.innerHTML='<b>New Year look on for everyone</b> — it\'s the '+CURRENT_EVENT.name+
+      ' event reward, January 1–14: midnight and gold, confetti, stars and fireworks, a gold paddle, and a party hat on the boss. '+
+      'The sparkle button rests until the event ends, then your own look choice comes back exactly as you left it. '+
+      'January\'s 10 new tracks are in rotation with the classics either way.';
+  }else if(newYearPref){
+    el.innerHTML='<b>New Year look on</b> — midnight and gold, confetti, stars and fireworks, a gold paddle, and a party hat on the boss. '+
+      'January\'s 10 new tracks are in rotation with the classics — five desert-rock tribute originals and five fresh styles. '+
+      'The sparkle button above brings back the classic neon look anytime.';
+  }else{
+    el.innerHTML='Classic neon look — the New Year look is off; the sparkle button above brings back midnight, gold and confetti. '+
+      'January\'s 10 new tracks stay in rotation either way, interleaved with the classics.';
   }
+}
+function applyLook(){
+  document.body.classList.toggle('newyear',lookOn());
+  refreshToggleButtons();
+  refreshEventCards();
+}
+function toggleNewYear(){
+  initAudio();
+  /* The look is on for everyone during the event — the toggle rests
+     (and the stored preference stays untouched) until it ends. */
+  if(eventActiveNow()) return;
+  newYearPref=!newYearPref;
+  persistNewYear();
+  applyLook();
+  /* Brick colors remap at draw time, so the field recolors itself. */
 }
 function toggleMusic(){
   initAudio();
@@ -2951,6 +3836,11 @@ function toggleSfx(){
 /* ---------------- flow ---------------- */
 function startGame(mode){
   initAudio();
+  /* Play counter (v34): one plays row per run started,
+     fire-and-forget — the game never waits on the network. */
+  supabaseInsert('plays',{mode:mode});
+  shareState=''; bugOpen=false;
+  if(bugState==='sent') bugState='idle';
   clearSavedRun(); resumeOffer=null; touchDrag=null; pointerDown=null;
   selectedMode=mode;
   newGame(mode);
@@ -2962,11 +3852,14 @@ function startGame(mode){
   else if(mode==='rising') showBanner('Rising Numbers','Wave 1');
   else if(mode==='daily'){ const tw=dailyTwist(); showBanner(tw.name.toUpperCase()+'!', tw.blurb); } /* v30: the day's twist, announced at the start */
   else showBanner('Level 1', modeById(mode).name);
+  recordEventDay(); /* starting a run counts today toward the days mission */
+  refreshEventCards();
   updateHUD();
 }
 function pauseGame(){
   if(screen!=='playing') return;
   screen='paused';
+  refreshEventCards(); refreshBugZones();
   touchDrag=null; pointerDown=null;
   saveSavedRun();
   $('pauseSub').textContent=modeById(G.mode).name+' · Score '+fmt(G.score)+
@@ -2982,8 +3875,11 @@ function resumeGame(){
   if(screen!=='paused') return;
   screen='playing';
   showOverlay(null);
+  recordEventDay();
+  refreshRushPill();
 }
 function toMenu(){
+  refreshEventCards(); refreshCommunity(); loadSupabaseStats();
   /* Quitting abandons the run, so its resume snapshot goes too. */
   clearSavedRun(); resumeOffer=null; touchDrag=null; pointerDown=null;
   screen='menu'; G=null; banner=null;
@@ -3077,6 +3973,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Enter'&&screen==='menu') startGame(selectedMode);
   if(e.code==='KeyT') Music.skip();
   if(e.code==='KeyM') toggleMusic();
+  if(e.code==='KeyY') toggleNewYear();
   if(e.code==='KeyP'||e.code==='Escape'){
     if(screen==='playing') pauseGame();
     else if(screen==='paused') resumeGame();
@@ -3122,7 +4019,7 @@ $('finishBtn').addEventListener('click',()=>{ if(G&&G.mode==='zen'){ screen='pla
 $('againBtn').addEventListener('click',()=>startGame(selectedMode));
 $('endMenuBtn').addEventListener('click',toMenu);
 $('skipBtn').addEventListener('click',()=>{ initAudio(); Music.skip(); });
-for(const id of ['treeBtn','treeBtn2','treeBtn3']) $(id).addEventListener('click',toggleHoliday);
+for(const id of ['sparkBtn','sparkBtn2','sparkBtn3']) $(id).addEventListener('click',toggleNewYear);
 for(const id of ['musicBtn','musicBtn2','musicBtn3']) $(id).addEventListener('click',toggleMusic);
 for(const id of ['sfxBtn','sfxBtn2']) $(id).addEventListener('click',toggleSfx);
 /* v15: music volume slider — live, persisted, including zero */
@@ -3158,7 +4055,8 @@ function frame(ts){
      it back; endGame clears it, so a finished run never resurrects. */
   if(ts-lastRunSave>1000){ lastRunSave=ts; saveSavedRun(); }
   if(screen==='playing') update(dt);
-  else if(banner){ banner.t+=dt; if(banner.t>1.9) banner=null; }
+  else if(screen==='paused' && G) updateFx(dt); /* shells burst under the pause overlay */
+  else advanceBanner(dt);
   /* In Rising Numbers the number is hits left, and Fireball burns
      10 off it instead of smashing through. Say so while it lasts. */
   $('fireTag').classList.toggle('show',
@@ -3166,12 +4064,29 @@ function frame(ts){
   draw(ts/1000);
 }
 /* ---------------- init ---------------- */
-buildLights();
 buildTrackList();
 resumeOffer=loadSavedRun();
 refreshMenu();
-document.body.classList.toggle('xmas',holiday);
-refreshToggleButtons();
+applyLook();
+refreshCommunity();
+loadSupabaseStats();
+/* Community counts refresh while the launch / game-over screens are
+   up, like the main game's 30s poll. */
+setInterval(()=>{
+  if(screen==='menu'||screen==='over') loadSupabaseStats();
+},30000);
+/* The date rolls over live: a game left open across midnight picks
+   up the new Daily — and, on January 1, the New Year Rush event
+   goes live and the look locks on without a reload. */
+let lastKnownDate=localDateStr();
+setInterval(()=>{
+  const now=localDateStr();
+  if(now!==lastKnownDate){
+    lastKnownDate=now;
+    applyLook();
+    refreshMenu();
+  }
+},20000);
 Music.track=LAUNCH; updateNowPlaying();
 fitCanvas();
 setTimeout(fitCanvas,60);
