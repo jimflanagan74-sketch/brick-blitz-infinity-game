@@ -309,7 +309,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v34<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v35<span id="buildSuffix"></span></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -444,9 +444,9 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v34). Canvas graphics + procedural
+   Single-file static build (BUILD v35). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard. January 1,
-   2027 update (main-game BUILD v38 content, Phases 1-3): 10 new
+   2027 update (main-game BUILD v39 content, Phases 1-3): 10 new
    original tracks replace the Christmas set, the New Year look
    replaces the Christmas skin, the New Year Rush event (Jan 1-14)
    with fireworks, and Supabase play counter / thumbs rating /
@@ -460,7 +460,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v34';
+const BUILD_VERSION = 'v35';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -726,8 +726,8 @@ function persistNewYear(){ store.set('bbi_newyear', newYearPref); }
    window and missions — so the next one is a new entry, not new
    plumbing. Progress is saved on this device, so one player's
    grind never completes another player's event.
-   New Year Rush, January 1-14, 2027: break 2,500 bricks, clear 40
-   levels or waves, defeat 8 boss bricks, and play on 7 different
+   New Year Rush, January 1-14, 2027: break 5,000 bricks, clear 75
+   levels or waves, defeat 15 boss bricks, and play on 10 different
    days during the event — tracked by local date, one count per
    day however many runs — so it cannot be completed in a single
    weekend. Any mode counts except Zen. The reward for this update
@@ -741,10 +741,10 @@ const NEW_YEAR_RUSH = {
   tagline:'Fourteen days, four missions, fireworks every level you clear.',
   reward:'Reward: the New Year look — on for everyone, all event long.',
   missions:[
-    {id:'bricks', label:'Break 2,500 bricks', target:2500},
-    {id:'levels', label:'Clear 40 levels or waves', target:40},
-    {id:'bosses', label:'Defeat 8 boss bricks', target:8},
-    {id:'days',   label:'Play on 7 different days', target:7}
+    {id:'bricks', label:'Break 5,000 bricks', target:5000},
+    {id:'levels', label:'Clear 75 levels or waves', target:75},
+    {id:'bosses', label:'Defeat 15 boss bricks', target:15},
+    {id:'days',   label:'Play on 10 different days', target:10}
   ]
 };
 const CURRENT_EVENT = NEW_YEAR_RUSH;
@@ -802,8 +802,8 @@ function loadEventProgress(){
 function saveEventProgress(progress){
   try{ localStorage.setItem(EVENT_PROGRESS_KEY, JSON.stringify(progress)); }catch(e){ /* ignore */ }
 }
-/* Overall progress weights each mission equally — 2,500 bricks
-   shouldn't drown out the 7 days, which are the long pole. */
+/* Overall progress weights each mission equally — 5,000 bricks
+   shouldn't drown out the 10 days, which are the long pole. */
 function eventPercent(def, progress){
   const fractions=def.missions.map(m=>Math.min(progress[m.id]/m.target,1));
   return Math.round(fractions.reduce((a,f)=>a+f,0)/fractions.length*100);
