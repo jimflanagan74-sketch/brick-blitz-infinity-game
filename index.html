@@ -93,6 +93,20 @@
   #resumeRunBtn{display:block;width:100%;margin-top:10px;padding:11px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:900;letter-spacing:.04em;color:#3a2a00;background:linear-gradient(92deg,#ffd75e,#ff8a3d);box-shadow:0 0 18px rgba(251,191,36,.45)}
   #resumeRunBtn:active{transform:scale(.98)}
   #discardRunBtn{appearance:none;border:0;background:none;cursor:pointer;font-family:inherit;margin-top:6px;padding:4px 12px;font-size:12px;font-weight:600;color:rgba(255,243,196,.85);text-decoration:underline;text-underline-offset:2px}
+  /* ---------- Add to Home Screen tip (v36) ---------- */
+  .hometip{max-width:340px;margin:0 auto 14px;text-align:left;background:rgba(34,211,238,.10);border:1px solid rgba(103,232,249,.6);border-radius:16px;padding:14px 16px;box-shadow:0 0 20px rgba(34,211,238,.25)}
+  .hometip .hk{text-align:center;font-size:10px;font-weight:900;letter-spacing:.22em;color:#67e8f9}
+  .hometip .ht{margin:6px 0 0;text-align:center;font-size:15px;font-weight:700;line-height:1.4;color:#ecfeff}
+  .hometip ol{margin:10px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.4;color:#eef2ff}
+  .hometip ol li{display:flex;gap:8px;margin-top:6px}
+  .hometip ol li:first-child{margin-top:0}
+  .hometip ol .hn{font-weight:900;color:#67e8f9}
+  .hometip ol strong{color:#a5f3fc}
+  .hometip .hf{margin:10px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#c7d2fe}
+  #homeTipInstallBtn{display:block;width:100%;margin-top:12px;padding:12px 24px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff;background:linear-gradient(92deg,#22d3ee,#d946ef);box-shadow:0 0 20px rgba(34,211,238,.5)}
+  #homeTipInstallBtn:active{transform:scale(.95)}
+  #homeTipGotItBtn{display:block;width:100%;margin-top:10px;padding:10px 24px;border:1px solid rgba(103,232,249,.7);border-radius:999px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:900;font-style:italic;letter-spacing:.04em;color:#a5f3fc;background:rgba(0,0,0,.4)}
+  #homeTipGotItBtn:active{transform:scale(.95)}
   /* ---------- Fireball tag (v21) ---------- */
   #fireTag{position:absolute;left:50%;bottom:14.5%;transform:translate(-50%,8px);z-index:6;max-width:92%;padding:7px 14px;border-radius:999px;text-align:center;background:rgba(10,14,34,.94);border:1.5px solid #ff8a3d;color:#ffb35c;font-size:13px;font-weight:700;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;box-shadow:0 8px 26px rgba(0,0,0,.55);white-space:nowrap}
   #fireTag.show{opacity:1;transform:translate(-50%,0)}
@@ -309,7 +323,8 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v35<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v36<span id="buildSuffix"></span></div>
+        <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
           <div class="rt" id="resumeText"></div>
@@ -444,13 +459,15 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v35). Canvas graphics + procedural
+   Single-file static build (BUILD v36). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard. January 1,
-   2027 update (main-game BUILD v39 content, Phases 1-3): 10 new
-   original tracks replace the Christmas set, the New Year look
-   replaces the Christmas skin, the New Year Rush event (Jan 1-14)
-   with fireworks, and Supabase play counter / thumbs rating /
-   Report a Bug / Share My Score. No live leaderboard.
+   2027 update (main-game BUILD v40 content, Phases 1-3 plus the
+   Add to Home Screen tip): 10 new original tracks replace the
+   Christmas set, the New Year look replaces the Christmas skin,
+   the New Year Rush event (Jan 1-14) with fireworks, Supabase
+   play counter / thumbs rating / Report a Bug / Share My Score,
+   and the first-open PLAY FULL SCREEN home-screen tip card.
+   No live leaderboard.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -460,7 +477,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v35';
+const BUILD_VERSION = 'v36';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -678,6 +695,117 @@ function discardResume(){
   resumeOffer = null;
   refreshResumePanel();
 }
+
+/* ---------------- Add to Home Screen tip (v36) ---------------- */
+/* Players who open the shared link in a phone browser get the
+   browser's bar eating the top of the screen, and no web page can
+   hide another app's bar — the fullest screen on a phone is
+   launching from a Home Screen icon, which opens the game like a
+   real app. So the first time the game opens in a mobile browser
+   (never when already launched from the Home Screen, never on
+   desktop), the launch screen carries a little tip card with the
+   steps for that phone: Share → Add to Home Screen on iPhone/iPad
+   (with an "open in Safari first" step inside Messenger/Facebook-
+   style in-app browsers, where the trick isn't offered), and on
+   Android a one-tap install button when the browser offers one,
+   else the ⋮ menu steps. One tap on GOT IT (or installing) writes
+   the seen flag, so it never shows again on that device. */
+const HOME_TIP_KEY = 'brick-blitz-home-tip-seen';
+function homeScreenTipKind(){
+  try{
+    if(localStorage.getItem(HOME_TIP_KEY) === '1') return null;
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      navigator.standalone === true;
+    if(standalone) return null;
+    const ua = navigator.userAgent;
+    /* iPadOS reports itself as a Mac; touch points give it away. */
+    const isIOS =
+      /iPhone|iPad|iPod/.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if(isIOS){
+      /* Messenger/Facebook/Instagram-style in-app browsers don't
+         offer Add to Home Screen — Safari has to open the link first. */
+      return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|Twitter/.test(ua)
+        ? 'ios-inapp'
+        : 'ios';
+    }
+    if(/Android/.test(ua)) return 'android';
+    return null;
+  }catch(e){
+    return null;
+  }
+}
+let homeTipKind = homeScreenTipKind();
+/* Android Chrome's install offer, captured so the tip can turn it
+   into a one-tap button instead of menu directions. */
+let installPrompt = null;
+function dismissHomeTip(){
+  try{ localStorage.setItem(HOME_TIP_KEY, '1'); }catch(e){ /* ignore */ }
+  homeTipKind = null;
+  renderHomeTip();
+}
+async function installFromTip(){
+  const installEvent = installPrompt;
+  if(!installEvent) return;
+  installPrompt = null;
+  try{
+    /* The browser's own install sheet (the captured
+       beforeinstallprompt event), not a page dialog. */
+    await installEvent['prompt']();
+    await installEvent.userChoice;
+  }catch(e){ /* the browser declined to show it — tip still retires */ }
+  dismissHomeTip();
+}
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  installPrompt = e;
+  if(homeTipKind === 'android') renderHomeTip();
+});
+window.addEventListener('appinstalled', dismissHomeTip);
+/* The tip card, launch screen only, first browser open only. Big
+   readable steps for the phone in hand; GOT IT retires it for good
+   on this device. */
+function renderHomeTip(){
+  const wrap = $('homeTip');
+  if(!wrap) return;
+  if(!homeTipKind){ wrap.innerHTML=''; return; }
+  const steps =
+    homeTipKind === 'ios'
+      ? [
+          'Tap the <strong>Share</strong> button (the box with the ↑ arrow)',
+          'Tap <strong>Add to Home Screen</strong>',
+          'Tap <strong>Add</strong> — done!'
+        ]
+      : homeTipKind === 'ios-inapp'
+        ? [
+            'Tap the <strong>•••</strong> menu and choose <strong>Open in Safari</strong>',
+            'In Safari, tap <strong>Share</strong> (the box with the ↑ arrow)',
+            'Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>'
+          ]
+        : [
+            'Tap the <strong>⋮</strong> menu in your browser',
+            'Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>)',
+            'Tap <strong>Add</strong> — done!'
+          ];
+  let h = '<div class="hometip">';
+  h += '<div class="hk">📱 PLAY FULL SCREEN</div>';
+  h += '<p class="ht">Add Brick Blitz to your Home Screen and it opens like a real app — no browser bar, just the game.</p>';
+  if(homeTipKind === 'android' && installPrompt){
+    h += '<button id="homeTipInstallBtn" aria-label="Add Brick Blitz Infinity to your Home Screen">ADD TO HOME SCREEN</button>';
+  }else{
+    h += '<ol>' + steps.map((step,i)=>
+      '<li><span class="hn">'+(i+1)+'.</span><span>'+step+'</span></li>').join('') + '</ol>';
+  }
+  h += '<p class="hf">Then launch it from the new icon on your Home Screen, every time.</p>';
+  h += '<button id="homeTipGotItBtn" aria-label="Got it — don\'t show the home screen tip again">GOT IT</button>';
+  h += '</div>';
+  wrap.innerHTML = h;
+  const installBtn = $('homeTipInstallBtn');
+  if(installBtn) installBtn.addEventListener('click', installFromTip);
+  $('homeTipGotItBtn').addEventListener('click', dismissHomeTip);
+}
+renderHomeTip();
 
 /* ---------------- settings ---------------- */
 /* The New Year look (v34) defaults on for the January update; the
