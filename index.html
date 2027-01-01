@@ -56,6 +56,21 @@
   .iconbtn:active{transform:scale(.96)}
   .iconbtn.off{opacity:.45}
   body.newyear .iconbtn{border-color:#8a6d1f;background:#1d1438}
+  /* ---------- Fullscreen button (v39, main-game BUILD v42) ----------
+     Cyan pill beside the music toggle on the launch screen and a
+     matching corner icon in the footer, shown only where the
+     browser supports true fullscreen (iPad Safari, desktop) —
+     never on iPhone Safari or from a Home Screen launch. */
+  .iconbtn[hidden]{display:none}
+  .fsbtn{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.1);color:#a5f3fc}
+  body.newyear .fsbtn{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.1)}
+  #fsBtn2{color:#67e8f9}
+  #fsError{display:none;text-align:center;font-size:11px;font-weight:700;color:#fcd34d;padding:0 10px 8px}
+  #fsError.show{display:block}
+  #app:fullscreen{background:#05060f}
+  #app:-webkit-full-screen{background:#05060f}
+  body.newyear #app:fullscreen{background:#0a0720}
+  body.newyear #app:-webkit-full-screen{background:#0a0720}
   /* ---------- Stage ---------- */
   #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
   #game{touch-action:none;display:block;border-radius:14px;box-shadow:0 0 0 1px #232f63,0 18px 50px rgba(0,0,0,.65),0 0 42px rgba(64,90,255,.25)}
@@ -402,7 +417,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v38<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v39<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -417,6 +432,7 @@
         <div class="toggles">
           <button class="iconbtn" id="sparkBtn" aria-label="Toggle New Year look">✨ New Year</button>
           <button class="iconbtn" id="musicBtn" aria-label="Toggle music">♪ Music</button>
+          <button class="iconbtn fsbtn" id="fsBtn" hidden aria-label="Enter full screen" aria-pressed="false">⛶ Full screen</button>
           <button class="iconbtn" id="sfxBtn" aria-label="Toggle sound effects">🔔 Sounds</button>
         </div>
 
@@ -531,14 +547,16 @@
     </div>
     <button class="iconbtn" id="skipBtn" aria-label="Skip to next track">⏭</button>
     <button class="iconbtn" id="sparkBtn3" aria-label="Toggle New Year look">✨</button>
+    <button class="iconbtn" id="fsBtn2" hidden aria-label="Enter full screen" aria-pressed="false" title="Full screen"></button>
   </div>
+  <div id="fsError" role="status"></div>
 </div>
 
 <script>
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v38). Canvas graphics + procedural
+   Single-file static build (BUILD v39). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
    Add to Home Screen tip): 10 new original tracks replace the
@@ -556,6 +574,14 @@
    their phone caps and type/buttons scale up, so the menu uses the
    tablet screen instead of sitting as a narrow column. Phones and
    gameplay geometry unchanged.
+   BUILD v39 folds in main-game BUILD v42's fullscreen button: where
+   the browser supports true fullscreen (iPad Safari and desktop; not
+   iPhone Safari, never from a Home Screen launch) a Full screen pill
+   sits beside the music toggle on the launch screen with a matching
+   corner icon in the footer controls — one tap hides the browser
+   bars even when playing in Safari, and it toggles back out. A
+   refused request says so instead of failing silently. The v38
+   tablet layout, gameplay, music and scoring untouched.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -565,7 +591,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v38';
+const BUILD_VERSION = 'v39';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -4165,6 +4191,73 @@ function toggleSfx(){
   if(!sfxMuted) sfx('power');
 }
 
+/* ---------------- fullscreen (v39, main-game BUILD v42) ---------------- */
+/* True fullscreen: iPad Safari and desktop browsers can hide their
+   own bars on request; iPhone Safari cannot (element fullscreen
+   simply isn't offered there), and a Home Screen launch is already
+   full screen. The buttons only exist where the request can
+   actually work — a labeled pill beside the music toggle on the
+   launch screen and a matching corner icon in the footer controls.
+   State follows the browser's own fullscreenchange events, so
+   leaving with a swipe or Esc keeps the buttons honest, and a
+   refused request says so instead of failing silently.
+   WebKit-prefixed names cover older iPad Safari. */
+function fullscreenAvailable(){
+  try{
+    const standalone=
+      window.matchMedia('(display-mode: standalone)').matches||
+      navigator.standalone===true;
+    if(standalone) return false;
+    const el=document.documentElement;
+    return !!(document.fullscreenEnabled||
+      document.webkitFullscreenEnabled||
+      el.requestFullscreen||
+      el.webkitRequestFullscreen);
+  }catch(e){ return false; }
+}
+function currentFullscreenElement(){
+  return document.fullscreenElement||document.webkitFullscreenElement||null;
+}
+const FS_EXPAND='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const FS_SHRINK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+let fsError='';
+function refreshFullscreenButtons(){
+  const can=fullscreenAvailable(), on=!!currentFullscreenElement();
+  const pill=$('fsBtn'), icon=$('fsBtn2');
+  if(pill){
+    pill.hidden=!can;
+    pill.textContent=on?'⛶ Exit full screen':'⛶ Full screen';
+    pill.setAttribute('aria-label',on?'Exit full screen':'Enter full screen');
+    pill.setAttribute('aria-pressed',String(on));
+  }
+  if(icon){
+    icon.hidden=!can;
+    icon.innerHTML=on?FS_SHRINK:FS_EXPAND;
+    icon.setAttribute('aria-label',on?'Exit full screen':'Enter full screen');
+    icon.setAttribute('aria-pressed',String(on));
+    icon.title=on?'Exit full screen':'Full screen';
+  }
+  const err=$('fsError');
+  if(err){ err.textContent=fsError; err.classList.toggle('show',!!fsError); }
+}
+async function toggleFullscreen(){
+  try{
+    if(currentFullscreenElement()){
+      if(document.exitFullscreen) await document.exitFullscreen();
+      else if(document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    }else{
+      const el=$('app')||document.documentElement;
+      if(el.requestFullscreen) await el.requestFullscreen();
+      else if(el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      else throw new Error('fullscreen unsupported');
+    }
+    fsError='';
+  }catch(e){
+    fsError="Couldn't go full screen here — the Home Screen icon still opens the game full screen.";
+  }
+  refreshFullscreenButtons();
+}
+
 /* ---------------- flow ---------------- */
 function startGame(mode){
   initAudio();
@@ -4355,6 +4448,16 @@ $('skipBtn').addEventListener('click',()=>{ initAudio(); Music.skip(); });
 for(const id of ['sparkBtn','sparkBtn2','sparkBtn3']) $(id).addEventListener('click',toggleNewYear);
 for(const id of ['musicBtn','musicBtn2','musicBtn3']) $(id).addEventListener('click',toggleMusic);
 for(const id of ['sfxBtn','sfxBtn2']) $(id).addEventListener('click',toggleSfx);
+for(const id of ['fsBtn','fsBtn2']) $(id).addEventListener('click',toggleFullscreen);
+function onFullscreenChange(){
+  fsError='';
+  refreshFullscreenButtons();
+  /* The stage just changed size — refit the canvas to it. */
+  fitCanvas(); setTimeout(fitCanvas,60);
+}
+document.addEventListener('fullscreenchange',onFullscreenChange);
+document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+refreshFullscreenButtons();
 /* v15: music volume slider — live, persisted, including zero */
 const volSlider=$('volSlider');
 volSlider.value=Math.round(musicVol*100);
