@@ -323,7 +323,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v36<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v37<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -459,7 +459,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v36). Canvas graphics + procedural
+   Single-file static build (BUILD v37). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
    Add to Home Screen tip): 10 new original tracks replace the
@@ -467,7 +467,11 @@
    the New Year Rush event (Jan 1-14) with fireworks, Supabase
    play counter / thumbs rating / Report a Bug / Share My Score,
    and the first-open PLAY FULL SCREEN home-screen tip card.
-   No live leaderboard.
+   BUILD v37 folds in main-game BUILD v41: the 28-track gameplay
+   queue shuffles fresh at the start of every run and again each
+   time it wraps, and the 18 classics play 8-bar versions in line
+   with January's ten tracks. Launch theme, Zen and boss rotations
+   untouched. No live leaderboard.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -477,7 +481,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v36';
+const BUILD_VERSION = 'v37';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -680,7 +684,9 @@ function resumeRun(){
   screen = 'paused'; /* restored paused; tap Resume when ready */
   banner = null; touchDrag = null; pointerDown = null;
   Music.intensity = G.mode==='zen' ? 1 : clamp(1+Math.floor(G.level/2),1,5);
-  Music.setContext(G.mode==='zen' ? 'zen' : (G.boss ? 'boss' : 'game'));
+  /* v37: a resumed run starts the music like a fresh run — the
+     queue position isn't part of the saved snapshot. */
+  Music.startRun(G.mode==='zen' ? 'zen' : (G.boss ? 'boss' : 'game'));
   $('pauseSub').textContent = modeById(G.mode).name+' · Score '+fmt(G.score)+
     (G.mode==='zen'?' · Level '+G.level:'');
   $('finishBtn').style.display = G.mode==='zen'?'':'none';
@@ -1249,25 +1255,31 @@ function track(title, cat, bpm, root, scale, seed, wave, opts){
   return Object.assign({title,cat,bpm,root,scale,seed,wave:wave||'square',bars:4,loops:3,melody:null,melodyStr:null,chords:null,groove:null,noArp:false,group:null,soft:false}, opts||{});
 }
 const LAUNCH = track('Brick Blitz Launch Theme','Launch',132,57,'major',101,'square',{bars:8,loops:Infinity});
+/* v37 (main-game v41): the 18 classics play their 8-bar versions —
+   the pattern generator's chord progression already runs 8 bars, so
+   bars 5-8 are a varied second half, not the first 4 repeated.
+   Three loops through at these tempos runs about 35-51 seconds a
+   track, in line with January's ten 8-bar tracks (about 37-51).
+   Zen and boss tracks keep their 4-bar patterns, untouched. */
 const GAMEPLAY = [
-  track('Brick Blitz Infinity (Main Theme)','Gameplay',142,57,'minor',7,'square'),
-  track('Neon Highway','Gameplay',150,52,'dorian',11,'square'),
-  track('East County Sunset','Gameplay',118,55,'major',13,'triangle'),
-  track('Midnight Arcade','Gameplay',138,50,'minor',17,'square'),
-  track('Brick Fever','Gameplay',156,53,'minpent',19,'square'),
-  track('Crystal Cavern','Gameplay',112,60,'penta',23,'triangle'),
-  track('Turbo Paddle','Gameplay',164,55,'dorian',29,'square'),
-  track('Starlight Circuit','Gameplay',128,62,'major',31,'triangle'),
-  track('Final Lap Forever','Gameplay',158,52,'minor',37,'square'),
-  track('Laser Rain','Gameplay',146,58,'dorian',41,'square'),
-  track('Golden Hour Drive','Gameplay',122,53,'major',43,'triangle'),
-  track('Voltage','Gameplay',160,51,'minpent',47,'sawtooth'),
-  track('Moonlit Freeway','Gameplay',116,57,'dorian',53,'triangle'),
-  track('Pixel Parade','Gameplay',140,60,'major',59,'square'),
-  track('Desert Mirage','Gameplay',120,54,'dorian',61,'triangle'),
-  track('Comet Chase','Gameplay',152,56,'minor',67,'square'),
-  track('Velvet Circuit','Gameplay',126,58,'major',71,'triangle'),
-  track('Rooftop Run','Gameplay',148,55,'penta',73,'square')
+  track('Brick Blitz Infinity (Main Theme)','Gameplay',142,57,'minor',7,'square',{bars:8}),
+  track('Neon Highway','Gameplay',150,52,'dorian',11,'square',{bars:8}),
+  track('East County Sunset','Gameplay',118,55,'major',13,'triangle',{bars:8}),
+  track('Midnight Arcade','Gameplay',138,50,'minor',17,'square',{bars:8}),
+  track('Brick Fever','Gameplay',156,53,'minpent',19,'square',{bars:8}),
+  track('Crystal Cavern','Gameplay',112,60,'penta',23,'triangle',{bars:8}),
+  track('Turbo Paddle','Gameplay',164,55,'dorian',29,'square',{bars:8}),
+  track('Starlight Circuit','Gameplay',128,62,'major',31,'triangle',{bars:8}),
+  track('Final Lap Forever','Gameplay',158,52,'minor',37,'square',{bars:8}),
+  track('Laser Rain','Gameplay',146,58,'dorian',41,'square',{bars:8}),
+  track('Golden Hour Drive','Gameplay',122,53,'major',43,'triangle',{bars:8}),
+  track('Voltage','Gameplay',160,51,'minpent',47,'sawtooth',{bars:8}),
+  track('Moonlit Freeway','Gameplay',116,57,'dorian',53,'triangle',{bars:8}),
+  track('Pixel Parade','Gameplay',140,60,'major',59,'square',{bars:8}),
+  track('Desert Mirage','Gameplay',120,54,'dorian',61,'triangle',{bars:8}),
+  track('Comet Chase','Gameplay',152,56,'minor',67,'square',{bars:8}),
+  track('Velvet Circuit','Gameplay',126,58,'major',71,'triangle',{bars:8}),
+  track('Rooftop Run','Gameplay',148,55,'penta',73,'square',{bars:8})
 ];
 const BOSS_TRACKS = [
   track('Boss Brick','Boss',150,45,'minor',201,'sawtooth',{loops:4}),
@@ -1293,8 +1305,9 @@ const ZEN_TRACKS = [
    on an eighth-note grid (":2" = two eighths, "R:0.5" = half-eighth
    rest, so syncopation survives), 8 bars of chords, and their own
    grooves (train beat, drive, soft, swing, funk, surf, disco).
-   Gameplay tracks play 3 loops (about 40-50 seconds); Zen 2, boss
-   4, launch theme Infinity. */
+   Gameplay tracks — classics and January's ten alike — are 8 bars
+   played 3 loops (about 35-51 seconds); Zen 2 loops, boss 4,
+   launch theme Infinity. */
 function janTrack(title,group,bpm,wave,groove,noArp,chords,melodyStr){
   return track(title,group==='desert'?'Desert tribute':'New originals',bpm,chords[0][0]+12,'major',
     hashStr(title)%997,wave,{bars:8,loops:3,group:group,groove:groove,noArp:!!noArp,chords:chords,melodyStr:melodyStr});
@@ -1475,49 +1488,155 @@ let AC=null, musicGain=null, sfxGain=null, noiseBuf=null;
    tuned echo/reverb sends. */
 let loopGain=null, echoDelay=null;
 const bus = {lead:null,pad:null,bass:null,drums:null,arp:null};
+/* v37 (main-game v41): a Fisher-Yates shuffle of the 28-track
+   gameplay queue — the eighteen classics plus January's ten.
+   Every track appears exactly once, so nothing repeats until the
+   whole queue has played; `avoidFirst` keeps the opener from being
+   a track the player just heard (the last track of the previous
+   queue, or the previous run's opener), so a reshuffle never
+   repeats a song back-to-back or opens two runs alike. */
+function shuffledGameQueue(avoidFirst){
+  const q=GAMEPLAY.concat(NEW_TRACKS);
+  for(let i=q.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const tmp=q[i]; q[i]=q[j]; q[j]=tmp;
+  }
+  const avoid=new Set((avoidFirst||[]).filter(Boolean));
+  if(q.length>1 && avoid.has(q[0])){
+    const eligible=[];
+    for(let i=1;i<q.length;i++) if(!avoid.has(q[i])) eligible.push(i);
+    if(eligible.length){
+      const j=eligible[Math.floor(Math.random()*eligible.length)];
+      const tmp=q[0]; q[0]=q[j]; q[j]=tmp;
+    }
+  }
+  return q;
+}
+function isGameplayTrack(t){
+  return !!t && (t.cat==='Gameplay' || t.cat==='Desert tribute' || t.cat==='New originals');
+}
 const Music = {
   context:'menu', queue:[LAUNCH], idx:0, track:null, step:0, loops:0,
   nextTime:0, timer:null, intensity:3, echoStepDur:0, /* v24: echo retune guard */
+  /* v37: this run's shuffled gameplay queue and where it stands
+     (gameIdx -1 until the first gameplay track starts, so a Zen or
+     boss opener never skips queue[0]). lastGameTrack / lastOpening
+     remember what the player heard last so the next shuffle opens
+     somewhere different. The launch theme and the Zen/boss
+     families leave the queue exactly where it stands. */
+  gameQueue:null, gameIdx:-1, lastGameTrack:null, lastOpening:null,
   buildQueue(){
     if(this.context==='menu') this.queue=[LAUNCH];
     else if(this.context==='zen') this.queue=ZEN_TRACKS.slice();
     else if(this.context==='boss') this.queue=BOSS_TRACKS.slice();
     else {
-      /* Interleave January's ten new tracks with the eighteen
-         classics, one for one, so a run hears the new songs early
-         (main theme, then Red Rock Radio) instead of after the
-         whole back catalogue. Once the new tracks run out, the
-         remaining classics play through. The look toggle never
-         touches the rotation. */
-      this.queue=[];
-      const longest=Math.max(GAMEPLAY.length,NEW_TRACKS.length);
-      for(let i=0;i<longest;i++){
-        if(GAMEPLAY[i]) this.queue.push(GAMEPLAY[i]);
-        if(NEW_TRACKS[i]) this.queue.push(NEW_TRACKS[i]);
+      if(!this.gameQueue){
+        this.gameQueue=shuffledGameQueue([this.lastOpening,this.lastGameTrack]);
+        this.gameIdx=-1;
       }
+      this.queue=this.gameQueue;
+      this.idx=Math.max(0,this.gameIdx);
     }
     if(this.idx>=this.queue.length) this.idx=0;
   },
-  setContext(c, keepTrack){
-    if(this.context===c && this.track) { this.buildQueue(); return; }
-    this.context=c; this.idx=0; this.buildQueue();
+  /* Every run starts from a freshly shuffled queue, opening
+     somewhere different from the last run — never the previous
+     opener and never the last gameplay track heard. Zen and boss
+     openers keep their family rotations (a same-context restart
+     lets the current Zen/boss track play on, as before); the
+     shuffled queue waits untouched until gameplay music takes
+     over. A gameplay restart forces the new opener even when the
+     context is already 'game'. */
+  startRun(c){
+    this.gameQueue=shuffledGameQueue([this.lastOpening,this.lastGameTrack]);
+    this.gameIdx=-1;
+    this.setContext(c, c==='game');
+  },
+  setContext(c, force){
+    if(this.context===c && this.track && !force) { this.buildQueue(); return; }
+    this.context=c;
+    if(c==='game' && !force){
+      /* Gameplay music taking over mid-run — a boss fight just
+         ended, or the queue was waiting behind a Zen/boss opener.
+         Play resumes with the next shuffled track; the track the
+         boss interrupted counts as played. */
+      this.advanceGameQueue();
+      applyMusicGain();
+      return;
+    }
+    this.idx=0; this.buildQueue(); this.idx=0;
     if(c==='menu') this.intensity=3;
-    if(AC && !keepTrack) this.startTrack(this.queue[0]);
-    else if(!AC){ this.track=this.queue[0]; updateNowPlaying(); }
+    if(c==='game') this.lastOpening=this.queue[0];
+    this.startTrack(this.queue[0]);
     applyMusicGain(); /* menu music scales proportionally to in-game music */
   },
   startTrack(t){
     this.track=t; this.step=0; this.loops=0;
+    /* Gameplay tracks keep the queue position and the last-heard
+       memory in sync; launch, Zen and boss tracks leave both
+       exactly where they stand. */
+    if(isGameplayTrack(t)){
+      this.lastGameTrack=t;
+      if(this.gameQueue){
+        const i=this.gameQueue.indexOf(t);
+        if(i>=0) this.gameIdx=i;
+      }
+    }
     if(AC) this.nextTime=Math.max(this.nextTime, AC.currentTime+0.06);
     updateNowPlaying();
   },
+  /* Move one step through this run's shuffled queue — natural
+     rotation and the skip button both land here. When the queue
+     wraps, it reshuffles fresh, never opening with the track that
+     just finished, so every track plays once before any repeat
+     even across the wrap. */
+  advanceGameQueue(){
+    if(!this.gameQueue){
+      /* No queue yet (gameplay music reached without a run start):
+         anchor the shuffle on the gameplay track already playing
+         so it can't repeat before the rest have had their turn. */
+      if(isGameplayTrack(this.track)){
+        const current=this.track;
+        const rest=GAMEPLAY.concat(NEW_TRACKS).filter(t=>t!==current);
+        /* Shuffle the rest the same Fisher-Yates way, behind the
+           track already playing. */
+        for(let i=rest.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));
+          const tmp=rest[i]; rest[i]=rest[j]; rest[j]=tmp;
+        }
+        this.gameQueue=[current].concat(rest);
+        this.gameIdx=0;
+      } else {
+        this.gameQueue=shuffledGameQueue([this.lastOpening,this.lastGameTrack]);
+        this.gameIdx=-1;
+      }
+    }
+    /* Sync from wherever the current track sits in the queue; a
+       boss/Zen/launch interruption isn't in the queue, so the
+       remembered position carries play to the next shuffled track. */
+    const currentIndex=this.gameQueue.indexOf(this.track);
+    if(currentIndex>=0) this.gameIdx=currentIndex;
+    const firstOfRun=this.gameIdx<0;
+    let nextIndex=this.gameIdx+1;
+    if(nextIndex>=this.gameQueue.length){
+      this.gameQueue=shuffledGameQueue([this.track,this.lastGameTrack]);
+      nextIndex=0;
+    }
+    this.queue=this.gameQueue;
+    this.idx=nextIndex;
+    this.gameIdx=nextIndex;
+    if(firstOfRun) this.lastOpening=this.queue[nextIndex];
+    this.startTrack(this.queue[nextIndex]);
+  },
   skip(){
     this.buildQueue();
+    if(this.context==='game'){ this.advanceGameQueue(); return; }
+    /* Launch, Zen and boss rotations cycle in place, untouched. */
     this.idx=(this.idx+1)%this.queue.length;
-    if(AC) this.startTrack(this.queue[this.idx]);
-    else { this.track=this.queue[this.idx]; updateNowPlaying(); }
+    this.startTrack(this.queue[this.idx]);
   },
   advance(){
+    if(this.context==='game'){ this.advanceGameQueue(); return; }
     this.idx=(this.idx+1)%this.queue.length;
     this.startTrack(this.queue[this.idx]);
   }
@@ -3880,6 +3999,7 @@ function buildTrackList(){
     for(const t of list) html+='<li>'+t.title+'</li>';
     html+='</ol></div>';
   }
+  html+='<p style="text-align:center;font-size:12.5px;color:#8fa3d9">The 28 gameplay tracks shuffle fresh every run — tap ⏭ in game (or press T) to skip ahead.</p>';
   $('trackList').innerHTML=html;
   const sum=$('soundtrackSummary'); if(sum) sum.textContent='♪ The soundtrack — '+ALL_TRACKS.length+' tracks';
 }
@@ -3926,7 +4046,7 @@ function refreshLookNote(){
       'The sparkle button above brings back the classic neon look anytime.';
   }else{
     el.innerHTML='Classic neon look — the New Year look is off; the sparkle button above brings back midnight, gold and confetti. '+
-      'January\'s 10 new tracks stay in rotation either way, interleaved with the classics.';
+      'January\'s 10 new tracks stay in rotation either way, shuffled in with the classics.';
   }
 }
 function applyLook(){
@@ -3975,7 +4095,8 @@ function startGame(mode){
   screen='playing';
   showOverlay(null);
   Music.intensity=mode==='zen'?1:1;
-  Music.setContext(mode==='zen'?'zen':(G.boss?'boss':'game'));
+  /* v37: every run shuffles the 28-track gameplay queue fresh. */
+  Music.startRun(mode==='zen'?'zen':(G.boss?'boss':'game'));
   if(mode==='bossrush') showBanner(BOSS_TYPES[0].name,'Boss 1 of 5');
   else if(mode==='rising') showBanner('Rising Numbers','Wave 1');
   else if(mode==='daily'){ const tw=dailyTwist(); showBanner(tw.name.toUpperCase()+'!', tw.blurb); } /* v30: the day's twist, announced at the start */
