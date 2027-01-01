@@ -292,6 +292,85 @@
   #rushPill{position:absolute;right:12px;bottom:12px;z-index:6;pointer-events:none;display:none;border-radius:999px;padding:4px 12px;font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:900;background:rgba(251,191,36,.2);color:#fde68a;box-shadow:inset 0 0 0 1px rgba(252,211,77,.6)}
   #rushPill.show{display:block}
   #rushPill.done{background:rgba(163,230,53,.25);color:#d9f99d;box-shadow:inset 0 0 0 1px rgba(190,242,100,.7)}
+  /* ---------- Tablet layout (v38) ----------
+     The phone layout caps the app column at 620px, the menu at
+     520px and the cards at 340px, so on an iPad mini in portrait
+     (744-768px wide) the menu sat as a narrow column with empty
+     dark space on both sides and the buttons felt small and lost.
+     At tablet sizes the column, menu and cards widen to use the
+     screen and the type and tap targets scale up with them. The
+     wider stage also lets the playfield canvas scale larger on
+     tall tablets. Gameplay geometry is untouched — the canvas is
+     the same field, just drawn bigger — and phones (including
+     landscape phones, via the min-height guard) keep the exact
+     layout they had. */
+  @media (min-width:700px) and (min-height:600px){
+    #app{max-width:820px}
+    #hud{padding:12px 18px 8px;min-height:60px;gap:12px}
+    #hud .stat small{font-size:11px}
+    #hud .stat b{font-size:24px}
+    #hudMid b{font-size:20px}
+    #hudLives{font-size:19px;min-width:80px}
+    .iconbtn{min-width:48px;height:48px;font-size:18px;border-radius:14px}
+    #legend{font-size:13.5px;padding:4px 16px 6px;gap:6px 16px}
+    #dailyGoal{font-size:14px}
+    #footer{padding:8px 18px 14px;min-height:60px;gap:12px}
+    #nowPlaying{font-size:16px}
+    #volSlider{width:140px}
+    #cuePill,#fireTag{font-size:15px}
+    .overlay{padding:26px 30px 40px}
+    .wrap{max-width:700px}
+    h1.title{font-size:76px}
+    .studio{font-size:14px;margin:12px 0 18px}
+    .buildstamp{font-size:13px;margin:-10px 0 18px}
+    #resumePanel,.hometip{max-width:560px;padding:18px 22px}
+    #resumePanel .rt{font-size:17px}
+    #resumePanel .rs{font-size:13px}
+    #resumeRunBtn{font-size:19px;padding:14px}
+    .hometip .ht{font-size:18px}
+    .hometip ol{font-size:17px}
+    .hometip .hf{font-size:14px}
+    #homeTipInstallBtn,#homeTipGotItBtn{font-size:19px;padding:14px 24px}
+    .eventcard{max-width:600px;padding:18px 22px}
+    .eventcard.compact{padding:14px 22px}
+    .eventcard .evname{font-size:22px}
+    .eventcard.compact .evname{font-size:19px}
+    .eventcard .evtag{font-size:14px}
+    .eventcard.compact .evtag{font-size:13px}
+    .eventcard .evlabel{font-size:15.5px}
+    .eventcard.compact .evlabel{font-size:14.5px}
+    .eventcard .evcount{font-size:14px}
+    .eventcard.compact .evcount{font-size:13px}
+    .eventcard .evfoot{font-size:13.5px}
+    .eventcard.compact .evfoot{font-size:12.5px}
+    .modes{gap:14px}
+    .mode{padding:16px 18px 14px;min-height:112px;border-radius:20px}
+    .mode .mname{font-size:20px}
+    .mode .mdesc{font-size:14.5px}
+    .mode .mbest{font-size:13px}
+    #playBtn{font-size:27px;padding:20px;margin-top:18px;border-radius:22px}
+    .toggles{gap:12px;margin-top:16px}
+    .toggles .iconbtn{font-size:16px;height:50px;padding:0 22px}
+    .panel{padding:18px 22px;margin-top:18px;border-radius:20px}
+    .panel h2,details.panel summary{font-size:19px}
+    .panel p,.panel li{font-size:15.5px}
+    .trackcat ol{font-size:15.5px}
+    table.scores{font-size:16px}
+    .cap{font-size:14px}
+    .cap i{min-width:30px;height:23px;font-size:13px}
+    .community{max-width:600px;padding:18px 22px}
+    .community .plays{font-size:16px}
+    .community .plays b{font-size:21px}
+    .bugform{max-width:480px}
+    .looknote{max-width:560px;font-size:14px}
+    .sharestatus{max-width:480px;font-size:16px}
+    .hint{font-size:14px}
+    .sheet{max-width:560px}
+    .sheet h2.big{font-size:46px}
+    .sheet .finalScore{font-size:68px}
+    .sheet .sub{font-size:16px}
+    .btn{font-size:19px;padding:17px;min-height:60px}
+  }
 </style>
 </head>
 <body>
@@ -323,7 +402,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v37<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v38<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -459,7 +538,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v37). Canvas graphics + procedural
+   Single-file static build (BUILD v38). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
    Add to Home Screen tip): 10 new original tracks replace the
@@ -472,6 +551,11 @@
    time it wraps, and the 18 classics play 8-bar versions in line
    with January's ten tracks. Launch theme, Zen and boss rotations
    untouched. No live leaderboard.
+   BUILD v38: tablet layout — at 700px+ wide and 600px+ tall (iPad
+   mini portrait and up) the app column, menu and cards widen past
+   their phone caps and type/buttons scale up, so the menu uses the
+   tablet screen instead of sitting as a narrow column. Phones and
+   gameplay geometry unchanged.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -481,7 +565,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v37';
+const BUILD_VERSION = 'v38';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
