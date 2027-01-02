@@ -476,7 +476,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v44<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v45<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -619,7 +619,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v44). Canvas graphics + procedural
+   Single-file static build (BUILD v45). Canvas graphics + procedural
    Web Audio. Personal bests stay on this device; the live
    leaderboard is shared with every player. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
@@ -690,6 +690,14 @@
    The resume listeners only touch a context that already exists;
    nothing creates audio before the first tap, and the volume
    (0.40), effects, ducking, menu gain and tracks are untouched.
+   BUILD v45 (hotfix): hide the public "games played" counter —
+   it reads 0 while it only counts runs started after the
+   Supabase grants went in, so the launch and game-over screens
+   no longer show the games-played line at all. The counter keeps
+   recording in the background (one plays row per run started)
+   and Jim alone sees the count in his Supabase dashboard.
+   Thumbs up/down, Report a Bug, the leaderboard, event, music
+   and everything else untouched.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -699,7 +707,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v44';
+const BUILD_VERSION = 'v45';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -1624,9 +1632,12 @@ function refreshBugZones(){
   if(pause){ pause.innerHTML=bugZoneHTML(G?G.mode:selectedMode); wireBugZone(pause); }
   if(end){ end.innerHTML=bugZoneHTML(G?G.mode:selectedMode); wireBugZone(end); }
 }
-/* The community card: play counter, the thumbs rating with its
+/* The community card: the thumbs rating with its
    counts, and Report a Bug. Launch and game-over screens. Counts
-   are real or honestly unavailable — never estimated. */
+   are real or honestly unavailable — never estimated.
+   (BUILD v45: the play counter line is hidden from players — the
+   counter still records one plays row per run started, and Jim
+   reads the total in his Supabase dashboard.) */
 function thumbSVG(down){
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+
     (down?' style="transform:rotate(180deg)"':'')+
@@ -1642,10 +1653,6 @@ function communityHTML(bugId){
       thumbSVG(vote==='down')+(count===undefined?'—':fmt(count))+'</button>';
   };
   return '<div class="community">'+
-    '<p class="plays" role="status">'+
-      (stats ? '🎮 <b>'+fmt(stats.plays)+'</b> '+(stats.plays===1?'game':'games')+' played'
-       : supabaseStatsError ? '<span class="dim">Play counter unavailable right now.</span>'
-       : '<span class="dim">Counting games played…</span>')+'</p>'+
     '<div class="loving">LOVING IT?</div>'+
     '<div class="votes">'+voteBtn('up',stats?stats.up:undefined)+voteBtn('down',stats?stats.down:undefined)+'</div>'+
     '<p class="votestatus" role="status">'+
