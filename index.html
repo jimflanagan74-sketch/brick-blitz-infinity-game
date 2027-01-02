@@ -311,6 +311,49 @@
   #rushPill{position:absolute;right:12px;bottom:12px;z-index:6;pointer-events:none;display:none;border-radius:999px;padding:4px 12px;font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:900;background:rgba(251,191,36,.2);color:#fde68a;box-shadow:inset 0 0 0 1px rgba(252,211,77,.6)}
   #rushPill.show{display:block}
   #rushPill.done{background:rgba(163,230,53,.25);color:#d9f99d;box-shadow:inset 0 0 0 1px rgba(190,242,100,.7)}
+  /* ---------- Live leaderboard (v42) ----------
+     The shared top 10 per mode from the Supabase scores table —
+     the same board the main game shows. Tabs switch modes (Daily
+     is today only), rows are rank / initials / score / when, and
+     the entry just posted from this device is highlighted. */
+  .leaderboard{text-align:center}
+  .lbhead{display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:.22em;color:#8fa3d9}
+  body.newyear .lbhead{color:#d8c58a}
+  .livedot{width:8px;height:8px;border-radius:50%;background:#fb7185;box-shadow:0 0 8px rgba(251,113,133,.9);animation:lbpulse 1.6s ease-in-out infinite}
+  @keyframes lbpulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.livedot{animation:none}}
+  .lbtabs{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .lbtab{appearance:none;font-family:inherit;cursor:pointer;border-radius:999px;border:1px solid #27336b;background:rgba(0,0,0,.4);color:#c7d2fe;padding:6px 12px;font-size:12px;font-weight:900;font-style:italic}
+  body.newyear .lbtab{border-color:#8a6d1f}
+  .lbtab:active{transform:scale(.95)}
+  .lbtab.sel{background:rgba(255,255,255,.1)}
+  .lbsub{margin:7px 0 0;font-size:11px;color:#8fa3d9}
+  body.newyear .lbsub{color:#d8c58a}
+  .lbrows{list-style:none;margin:9px auto 0;padding:0;max-width:340px;text-align:left;display:flex;flex-direction:column;gap:4px}
+  .lbrow{display:flex;align-items:baseline;gap:8px;border-radius:9px;padding:6px 12px;font-family:ui-monospace,Menlo,monospace;font-size:14px;background:rgba(255,255,255,.05);color:#e0e7ff}
+  .lbrow.first{background:rgba(34,211,238,.1);color:#cffafe}
+  .lbrow.mine{background:rgba(251,191,36,.2);color:#fde68a;box-shadow:inset 0 0 0 1px rgba(252,211,77,.6)}
+  .lbrow .lbrank{width:24px;flex:none;font-weight:700}
+  .lbrow .lbinit{width:44px;flex:none;font-weight:900;letter-spacing:.18em}
+  .lbrow .lbscore{flex:1;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+  .lbrow .lbwhen{font-size:12px;color:#8fa3d9}
+  .lbmsg{margin:0;padding:12px 0 4px;font-size:14px;color:#a9baf0}
+  .lbmsg.err{color:#fda4af}
+  .lbretry{appearance:none;font-family:inherit;cursor:pointer;margin-top:6px;border-radius:999px;border:1px solid #27336b;background:none;padding:6px 16px;font-size:14px;font-weight:600;color:#67e8f9}
+  .lbretry:active{transform:scale(.95)}
+  /* Post-to-leaderboard card (game over) */
+  .postcard{max-width:340px;margin:14px auto 0;border:1px solid #27336b;border-radius:16px;background:rgba(0,0,0,.4);padding:12px 14px;text-align:center}
+  body.newyear .postcard{border-color:#8a6d1f}
+  .postcard label{display:block;font-size:10px;font-weight:900;letter-spacing:.22em;color:#8fa3d9}
+  body.newyear .postcard label{color:#d8c58a}
+  .postrow{margin-top:9px;display:flex;align-items:stretch;justify-content:center;gap:8px}
+  .postrow input{width:96px;border-radius:12px;border:1px solid rgba(103,232,249,.6);background:rgba(0,0,0,.6);padding:8px 12px;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:#cffafe}
+  .postrow input::placeholder{color:rgba(129,140,248,.5)}
+  .postbtn{appearance:none;font-family:inherit;cursor:pointer;border:0;border-radius:12px;background:linear-gradient(90deg,#22d3ee,#d946ef);color:#fff;padding:8px 16px;font-size:16px;font-weight:900;font-style:italic;box-shadow:0 0 18px rgba(34,211,238,.45)}
+  .postbtn:active{transform:scale(.95)}
+  .postbtn:disabled{opacity:.5}
+  .posterror{margin:8px 0 0;font-size:14px;font-weight:600;color:#fda4af}
+  .postedmsg{margin:0;font-size:14px;font-weight:700;color:#bef264;line-height:1.5}
   /* ---------- Tablet layout (v38) ----------
      The phone layout caps the app column at 620px, the menu at
      520px and the cards at 340px, so on an iPad mini in portrait
@@ -383,6 +426,18 @@
     .bugform{max-width:480px}
     .looknote{max-width:560px;font-size:14px}
     .sharestatus{max-width:480px;font-size:16px}
+    .lbhead{font-size:12px}
+    .lbtab{padding:8px 16px;font-size:14px}
+    .lbsub{font-size:13px}
+    .lbrows{max-width:520px}
+    .lbrow{font-size:16px;padding:8px 14px}
+    .lbrow .lbscore{font-size:19px}
+    .lbrow .lbwhen{font-size:13px}
+    .lbmsg{font-size:16px}
+    .postcard{max-width:520px;padding:16px 20px}
+    .postrow input{width:120px;font-size:30px}
+    .postbtn{font-size:19px;padding:10px 22px}
+    .posterror,.postedmsg{font-size:16px}
     .hint{font-size:14px}
     .sheet{max-width:560px}
     .sheet h2.big{font-size:46px}
@@ -421,7 +476,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v41<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v42<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -455,6 +510,8 @@
           <div id="top5Body"></div>
         </div>
 
+        <div class="panel leaderboard" id="leaderboardMenu"></div>
+
         <details class="panel">
           <summary id="soundtrackSummary">♪ The soundtrack — 37 tracks</summary>
           <div id="trackList"></div>
@@ -484,7 +541,7 @@
         </div>
         <p class="looknote" id="lookNote" role="status"></p>
         <div id="communityMenu"></div>
-        <div class="hint">Best scores and your top 5 in each mode are saved on this device.</div>
+        <div class="hint">Best scores and your top 5 in each mode are saved on this device. Post a score at game over to join the live leaderboard.</div>
       </div>
     </div>
 
@@ -527,10 +584,12 @@
         <div class="finalScore" id="endScore">0</div>
         <div id="newBestWrap"></div>
         <div class="sub" id="endBest"></div>
+        <div id="postZone"></div>
         <div class="panel">
           <h2 id="endTop5Title">Your top 5</h2>
           <div id="endTop5Body"></div>
         </div>
+        <div class="panel leaderboard" id="leaderboardEnd"></div>
         <div id="eventCardEnd"></div>
         <div id="shareZone" style="margin-top:16px"></div>
         <div id="communityEnd"></div>
@@ -560,8 +619,9 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v41). Canvas graphics + procedural
-   Web Audio. Device-only scores; no shared leaderboard. January 1,
+   Single-file static build (BUILD v42). Canvas graphics + procedural
+   Web Audio. Personal bests stay on this device; the live
+   leaderboard is shared with every player. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
    Add to Home Screen tip): 10 new original tracks replace the
    Christmas set, the New Year look replaces the Christmas skin,
@@ -572,7 +632,7 @@
    queue shuffles fresh at the start of every run and again each
    time it wraps, and the 18 classics play 8-bar versions in line
    with January's ten tracks. Launch theme, Zen and boss rotations
-   untouched. No live leaderboard.
+   untouched.
    BUILD v38: tablet layout — at 700px+ wide and 600px+ tall (iPad
    mini portrait and up) the app column, menu and cards widen past
    their phone caps and type/buttons scale up, so the menu uses the
@@ -601,6 +661,18 @@
    shows as a tappable card in Messages/Messenger. The clipboard
    fallback copies the same message, link included. A shared
    score is now an invitation to play, not just a brag.
+   BUILD v42 folds in main-game BUILD v43 (Phase 4 of the January 1
+   update): the live leaderboard — the shared top 10 per mode read
+   straight from the Supabase scores table, one tab per mode (Daily
+   shows today only), refreshing live on the menu and game-over
+   screens, so this copy and the main game show everyone the same
+   board. Posting at game end writes there first (initials, 1-3
+   letters or numbers, remembered on this device) and the rank
+   comes from that same table; the entry just posted is
+   highlighted on the board. The Daily legend fix and the Share
+   My Score link fix from that build already landed here as v40
+   and v41. Six modes, 37 tracks, New Year Rush, home-screen tip,
+   shuffle, fullscreen and the iPad layout untouched.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -610,7 +682,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v41';
+const BUILD_VERSION = 'v42';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -705,7 +777,7 @@ function saveScore(id, score, detail){
    mid-game (an update landing, the tab being swiped away) doesn't wipe
    it — the launch screen offers to pick it back up, restored paused.
    The snapshot clears when the run ends, is abandoned to the menu, or
-   a new game starts. Scores stay device-only, as everywhere here. */
+   a new game starts. The snapshot itself never leaves the device. */
 const RESUME_KEY = 'bbi_resume_v1';
 const INFINITY_SENTINEL = '__brick-blitz-infinity__';
 let resumeOffer = null;
@@ -809,6 +881,7 @@ function resumeRun(){
   initAudio();
   G = resumeOffer.game;
   selectedMode = G.mode;
+  boardMode = G.mode; postedScore=null; postState='idle'; postError='';
   resumeOffer = null;
   screen = 'paused'; /* restored paused; tap Resume when ready */
   banner = null; touchDrag = null; pointerDown = null;
@@ -1149,12 +1222,15 @@ function refreshRushPill(){
    the publishable key — the key designed to ship in client code.
    The secret/service key is never used or asked for. Tables:
    bug_reports (id, created_at, mode, message, build), plays (id,
-   created_at, mode), ratings (id, created_at, vote 'up'|'down').
-   Row-level security decides what this key may do; the game only
-   ever inserts rows and reads counts. Every call fails soft — a
-   missing table, an RLS refusal or a dead network shows an honest
-   unavailable state, and gameplay never blocks on any of it.
-   Scores are NOT posted here — they stay on this device.
+   created_at, mode), ratings (id, created_at, vote 'up'|'down'),
+   scores (id, created_at, mode, initials, score). Row-level
+   security decides what this key may do; the game inserts rows,
+   reads counts, and (v42) reads the live leaderboard's shared
+   top 10 from scores — the same board the main game shows, so
+   every player everywhere sees one leaderboard. Every call fails
+   soft — a missing table, an RLS refusal or a dead network shows
+   an honest unavailable state, and gameplay never blocks on it.
+   Personal bests and top 5s still stay on this device.
    ================================================================ */
 const SUPABASE_URL = 'https://kuwnzdvglpvrkqxfntyj.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_gBtk0NU290NLxQpMm0M_Fw_qcXCvwk3';
@@ -1208,6 +1284,238 @@ async function loadSupabaseStats(){
   }
   supabaseStatsLoading=false;
   refreshCommunity();
+}
+/* The live leaderboard (v42, main-game BUILD v43): the shared
+   top 10 from the Supabase scores table, one board per mode.
+   The Daily board shows today's entries only (the viewer's local
+   day), since each day is a different seeded gauntlet. The scores
+   table carries no level or brick count, so rows are initials,
+   score and when it landed. Boards are cached per mode so tab
+   switches paint instantly while a refresh is in flight; a
+   failed refresh keeps the last good board on screen and only
+   shows the unavailable state when there is nothing to show. */
+const BOARD_TAB_LABEL = {infinity:'Infinity',daily:'Daily',rising:'Rising',blitz:'Blitz',bossrush:'Boss Rush',zen:'Zen'};
+let boardMode='infinity';
+const boardCache={};   /* mode -> {entries:[{id,initials,score,createdAt}], total} */
+const boardError={};   /* mode -> true when its last load failed */
+let postedScore=null;  /* {entryId, rank, mode, initials} once posted */
+let postState='idle';  /* idle | sending */
+let postError='';
+let myInitials=(function(){
+  const v=store.get('bbi_initials','');
+  return typeof v==='string'?v.replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase():'';
+})();
+/* Local-day window for the Daily board, as ISO instants PostgREST
+   can compare against created_at. */
+function leaderboardParams(mode){
+  const params=new URLSearchParams();
+  params.set('mode','eq.'+mode);
+  if(mode==='daily'){
+    const start=new Date(localDateStr()+'T00:00:00');
+    const end=new Date(start); end.setDate(end.getDate()+1);
+    params.append('created_at','gte.'+start.toISOString());
+    params.append('created_at','lt.'+end.toISOString());
+  }
+  return params;
+}
+async function loadLeaderboard(mode){
+  mode=mode||boardMode;
+  try{
+    const params=leaderboardParams(mode);
+    params.set('select','id,created_at,initials,score');
+    params.set('order','score.desc,id.desc');
+    params.set('limit','10');
+    const res=await fetch(SUPABASE_URL+'/rest/v1/scores?'+params.toString(),{
+      headers:{
+        apikey:SUPABASE_PUBLISHABLE_KEY,
+        Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+        Prefer:'count=exact'
+      }
+    });
+    if(!res.ok) throw new Error('Leaderboard load failed ('+res.status+')');
+    const rows=await res.json();
+    const entries=[];
+    if(Array.isArray(rows)){
+      for(const row of rows){
+        if(!row||typeof row!=='object') continue;
+        if(typeof row.id!=='number'||typeof row.score!=='number'||!isFinite(row.score)) continue;
+        const clean=typeof row.initials==='string'?row.initials.replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase():'';
+        entries.push({id:row.id,initials:clean||'???',score:row.score,
+          createdAt:typeof row.created_at==='string'?row.created_at:''});
+      }
+    }
+    const total=Number((res.headers.get('content-range')||'').split('/')[1]);
+    boardCache[mode]={entries:entries,total:isFinite(total)?total:entries.length};
+    boardError[mode]=false;
+  }catch(e){
+    boardError[mode]=true; /* keep any older board on screen */
+  }
+  if(mode===boardMode) refreshLeaderboards();
+}
+/* Post one score to the leaderboard and get its row id back, so
+   the board can highlight the entry just posted. Null on any
+   failure — the caller keeps the form up for a retry. */
+async function supabaseInsertScore(initials,score,mode){
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/scores',{
+      method:'POST',
+      headers:{
+        apikey:SUPABASE_PUBLISHABLE_KEY,
+        Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+        'Content-Type':'application/json',
+        Prefer:'return=representation'
+      },
+      body:JSON.stringify({mode:mode,initials:initials,score:score})
+    });
+    if(!res.ok) return null;
+    const rows=await res.json();
+    if(Array.isArray(rows)&&rows.length>0&&rows[0]&&typeof rows[0].id==='number') return rows[0].id;
+    return null;
+  }catch(e){ return null; }
+}
+/* Rank on the shared board: how many posted scores beat this one,
+   plus one. Null if the count can't be read — the score is still
+   posted, the game just doesn't claim a rank it didn't verify. */
+async function supabaseScoreRank(mode,score){
+  try{
+    const params=leaderboardParams(mode);
+    params.set('select','id');
+    params.set('limit','1');
+    params.set('score','gt.'+score);
+    const res=await fetch(SUPABASE_URL+'/rest/v1/scores?'+params.toString(),{
+      headers:{
+        apikey:SUPABASE_PUBLISHABLE_KEY,
+        Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+        Prefer:'count=exact'
+      }
+    });
+    if(!res.ok) return null;
+    const ahead=Number((res.headers.get('content-range')||'').split('/')[1]);
+    return isFinite(ahead)?ahead+1:null;
+  }catch(e){ return null; }
+}
+async function postScore(){
+  if(postedScore||postState==='sending'||!G||G.score<=0) return;
+  const clean=myInitials.trim().toUpperCase();
+  if(!/^[A-Z0-9]{1,3}$/.test(clean)){
+    postError='Enter 1–3 initials (letters or numbers) to post your score.';
+    refreshPostZone();
+    return;
+  }
+  const mode=G.mode, score=G.score;
+  postError=''; postState='sending'; refreshPostZone();
+  /* The shared board is the Supabase scores table: write there
+     first, and only call it posted once that row exists. */
+  const entryId=await supabaseInsertScore(clean,score,mode);
+  postState='idle';
+  if(entryId===null){
+    postError="Couldn't reach the live leaderboard — check your connection and tap POST SCORE again.";
+    refreshPostZone();
+    return;
+  }
+  const rank=await supabaseScoreRank(mode,score);
+  postedScore={entryId:entryId,rank:rank,mode:mode,initials:clean};
+  store.set('bbi_initials',clean);
+  boardMode=mode;
+  refreshPostZone();
+  loadLeaderboard(mode);
+}
+function leaderboardHTML(){
+  const board=boardCache[boardMode];
+  const entries=board?board.entries:[];
+  const total=board?board.total:0;
+  const highlightId=postedScore&&postedScore.mode===boardMode?postedScore.entryId:null;
+  let html='<div class="lbhead"><span class="livedot" aria-hidden="true"></span>LIVE LEADERBOARD — ALL PLAYERS</div>';
+  html+='<div class="lbtabs" role="tablist" aria-label="Leaderboard mode">';
+  for(const m of MODES){
+    const sel=boardMode===m.id;
+    html+='<button type="button" class="lbtab'+(sel?' sel':'')+'" role="tab" aria-selected="'+sel+'" data-board-mode="'+m.id+'"'+
+      (sel?' style="border-color:'+m.color+';color:'+m.color+';box-shadow:0 0 12px '+m.color+'55"':'')+'>'+
+      BOARD_TAB_LABEL[m.id]+'</button>';
+  }
+  html+='</div>';
+  html+='<p class="lbsub" role="status">'+
+    (boardMode==='daily'
+      ? "Today's Daily Challenge board — resets tomorrow."
+      : modeById(boardMode).name+' top 10'+(total>10?' of '+fmt(total)+' posted':'')+'. Updates live as scores come in.')+
+    '</p>';
+  if(!board&&boardError[boardMode]){
+    html+='<p class="lbmsg err">Couldn\'t load the live leaderboard.</p>'+
+      '<button type="button" class="lbretry" data-board-retry="1">Try again</button>';
+  }else if(!board){
+    html+='<p class="lbmsg">Loading live leaderboard…</p>';
+  }else if(!entries.length){
+    html+='<p class="lbmsg">No '+modeById(boardMode).name+' scores posted yet — finish a game and be the first on the board.</p>';
+  }else{
+    html+='<ol class="lbrows">';
+    entries.forEach((row,i)=>{
+      const mine=highlightId===row.id;
+      const when=row.createdAt?new Date(row.createdAt):null;
+      const whenStr=when&&!isNaN(when)
+        ? (boardMode==='daily'
+            ? when.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})
+            : when.toLocaleDateString([], {month:'short',day:'numeric'}))
+        : '';
+      html+='<li class="lbrow'+(mine?' mine':i===0?' first':'')+'">'+
+        '<span class="lbrank">'+(i+1)+'.</span>'+
+        '<span class="lbinit"'+(mine?'':' style="color:'+modeById(boardMode).color+'"')+'>'+row.initials+'</span>'+
+        '<span class="lbscore">'+fmt(row.score)+'</span>'+
+        '<span class="lbwhen">'+whenStr+'</span></li>';
+    });
+    html+='</ol>';
+  }
+  return html;
+}
+function refreshLeaderboards(){
+  for(const id of ['leaderboardMenu','leaderboardEnd']){
+    const el=$(id); if(!el) continue;
+    el.innerHTML=leaderboardHTML();
+    el.querySelectorAll('[data-board-mode]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        boardMode=btn.getAttribute('data-board-mode');
+        refreshLeaderboards();
+        loadLeaderboard(boardMode);
+      });
+    });
+    const retry=el.querySelector('[data-board-retry]');
+    if(retry) retry.addEventListener('click',()=>loadLeaderboard(boardMode));
+  }
+}
+/* The post card on the game-over screen: initials in, score onto
+   the shared board, rank back. Hidden for a zero score, like the
+   share button. Re-rendered only on its own state changes, never
+   by the leaderboard poll, so typing is never disturbed. */
+function refreshPostZone(){
+  const zone=$('postZone'); if(!zone) return;
+  if(!G||G.score<=0){ zone.innerHTML=''; return; }
+  if(postedScore){
+    zone.innerHTML='<div class="postcard"><p class="postedmsg" role="status">'+
+      (postedScore.rank!==null
+        ? 'Posted as '+postedScore.initials+' — you\'re #'+fmt(postedScore.rank)+' on the '+
+          modeById(postedScore.mode).name+' live leaderboard!'+
+          (postedScore.rank>10?' Crack the top 10 next run.':'')
+        : 'Posted as '+postedScore.initials+' — you\'re on the '+modeById(postedScore.mode).name+' live leaderboard!')+
+      '</p></div>';
+    return;
+  }
+  zone.innerHTML='<div class="postcard"><form id="postForm">'+
+    '<label for="scoreboardInitials">POST TO THE LIVE LEADERBOARD</label>'+
+    '<div class="postrow">'+
+    '<input id="scoreboardInitials" type="text" value="'+myInitials+'" placeholder="ABC" maxlength="3" '+
+      'autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" '+
+      'aria-label="Your initials, 1 to 3 letters or numbers"'+(postState==='sending'?' disabled':'')+'>'+
+    '<button type="submit" class="postbtn"'+(postState==='sending'?' disabled':'')+'>'+
+      (postState==='sending'?'POSTING…':'POST SCORE')+'</button></div>'+
+    (postError?'<p class="posterror" role="alert">'+postError+'</p>':'')+
+    '</form></div>';
+  const input=$('scoreboardInitials');
+  if(input) input.addEventListener('input',()=>{
+    myInitials=input.value.replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase();
+    if(input.value!==myInitials) input.value=myInitials;
+    if(postError){ postError=''; const err=zone.querySelector('.posterror'); if(err) err.remove(); }
+  });
+  const form=$('postForm');
+  if(form) form.addEventListener('submit',e=>{ e.preventDefault(); postScore(); });
 }
 /* One thumbs vote per device, remembered here: after voting the
    buttons lock on the choice, so one player can't stuff the count. */
@@ -3487,7 +3795,10 @@ function endGame(title){
   $('endTop5Title').textContent = 'Your top 5 — '+modeById(G.mode).name;
   $('endTop5Body').innerHTML = top5HTML(G.mode);
   shareState='';
+  /* v42: the board opens on the mode just played, ready to post. */
+  boardMode=G.mode; postedScore=null; postState='idle'; postError='';
   refreshEventCards(); refreshShareZone(); refreshCommunity();
+  refreshPostZone(); refreshLeaderboards(); loadLeaderboard(boardMode);
   loadSupabaseStats();
   showOverlay('endOv');
   refreshMenu();
@@ -4121,7 +4432,7 @@ function refreshMenu(){
     btn.innerHTML='<div class="mname"><span class="dot" style="background:'+m.color+';color:'+m.color+'"></span>'+m.name+'</div>'+
       '<div class="mdesc">'+m.desc+'</div>'+
       (best>0?'<div class="mbest">Best '+fmt(best)+'</div>':'')+extra;
-    btn.addEventListener('click',()=>{ initAudio(); selectedMode=m.id; refreshMenu(); });
+    btn.addEventListener('click',()=>{ initAudio(); selectedMode=m.id; boardMode=m.id; refreshMenu(); refreshLeaderboards(); loadLeaderboard(boardMode); });
     btn.addEventListener('dblclick',()=>startGame(m.id));
     grid.appendChild(btn);
   }
@@ -4297,6 +4608,7 @@ function startGame(mode){
      fire-and-forget — the game never waits on the network. */
   supabaseInsert('plays',{mode:mode});
   shareState=''; bugOpen=false;
+  postedScore=null; postState='idle'; postError='';
   if(bugState==='sent') bugState='idle';
   clearSavedRun(); resumeOffer=null; touchDrag=null; pointerDown=null;
   selectedMode=mode;
@@ -4337,7 +4649,9 @@ function resumeGame(){
   refreshRushPill();
 }
 function toMenu(){
+  postedScore=null; postState='idle'; postError='';
   refreshEventCards(); refreshCommunity(); loadSupabaseStats();
+  refreshLeaderboards(); loadLeaderboard(boardMode);
   /* Quitting abandons the run, so its resume snapshot goes too. */
   clearSavedRun(); resumeOffer=null; touchDrag=null; pointerDown=null;
   screen='menu'; G=null; banner=null;
@@ -4422,6 +4736,10 @@ function tryLaunch(){
 }
 document.addEventListener('keydown',e=>{
   initAudio();
+  /* Typing initials (or a bug report) must not trigger game keys —
+     T/M/Y/P are letters first inside a text field. */
+  const tag=e.target&&e.target.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA') return;
   keys[e.code]=true;
   if(['ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   if(e.code==='Space'){
@@ -4553,11 +4871,19 @@ refreshMenu();
 applyLook();
 refreshCommunity();
 loadSupabaseStats();
+refreshLeaderboards();
+loadLeaderboard(boardMode);
 /* Community counts refresh while the launch / game-over screens are
    up, like the main game's 30s poll. */
 setInterval(()=>{
   if(screen==='menu'||screen==='over') loadSupabaseStats();
 },30000);
+/* The live leaderboard refreshes while it's on screen (menu /
+   game over), like the main game's 8s poll, so new scores appear
+   live. Only the board re-renders — never the post form. */
+setInterval(()=>{
+  if(screen==='menu'||screen==='over') loadLeaderboard(boardMode);
+},8000);
 /* The date rolls over live: a game left open across midnight picks
    up the new Daily — and, on January 1, the New Year Rush event
    goes live and the look locks on without a reload. */
@@ -4568,6 +4894,10 @@ setInterval(()=>{
     lastKnownDate=now;
     applyLook();
     refreshMenu();
+    /* The Daily board is today-only — yesterday's cached board
+       must not greet the new day. */
+    delete boardCache.daily; delete boardError.daily;
+    if(screen==='menu'||screen==='over'){ refreshLeaderboards(); loadLeaderboard(boardMode); }
   }
 },20000);
 Music.track=LAUNCH; updateNowPlaying();
