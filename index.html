@@ -476,7 +476,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v43<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v44<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -619,7 +619,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v43). Canvas graphics + procedural
+   Single-file static build (BUILD v44). Canvas graphics + procedural
    Web Audio. Personal bests stay on this device; the live
    leaderboard is shared with every player. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
@@ -680,6 +680,16 @@
    fine but the game wrongly reported "Couldn't reach the live
    leaderboard" and the board skipped every row. Everything
    else untouched.
+   BUILD v44 (hotfix): audio wake-up hardening — the launch theme
+   only started on a tap, and if iOS suspended the audio while
+   the app was backgrounded, coming back stayed silent until the
+   next tap. The audio now also resumes when the page becomes
+   visible again, on pageshow (iOS bfcache restores), and on
+   window focus, and a touchstart listener joins the existing
+   pointerdown one so the first tap wakes the audio on iOS.
+   The resume listeners only touch a context that already exists;
+   nothing creates audio before the first tap, and the volume
+   (0.40), effects, ducking, menu gain and tracks are untouched.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -689,7 +699,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v43';
+const BUILD_VERSION = 'v44';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -4773,6 +4783,20 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{ keys[e.code]=false; });
 document.addEventListener('pointerdown',()=>initAudio(),{once:false});
+/* v44 hotfix: audio wake-up hardening. The launch theme only ever
+   started on a tap, and if iOS suspended the AudioContext while the
+   app was backgrounded, coming back stayed silent until the next tap.
+   These resume a context that already exists when the page becomes
+   visible again, on pageshow (iOS bfcache restores), and on window
+   focus — and touchstart joins pointerdown so the first tap wakes
+   the audio on iOS. The AC guard matters: pageshow/focus also fire
+   on a fresh load, and nothing here may create audio before the
+   first tap, so the resume listeners are no-ops until a context
+   exists. Volume, effects, ducking, menu gain and tracks untouched. */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && AC) initAudio(); });
+window.addEventListener('pageshow',()=>{ if(AC) initAudio(); });
+window.addEventListener('focus',()=>{ if(AC) initAudio(); });
+document.addEventListener('touchstart',()=>initAudio(),{passive:true});
 /* v32: no more text selection. Kill the long-press context menu
    everywhere in the game UI — except inside a text field, where the
    paste menu belongs to the field — and clear any selection that still
