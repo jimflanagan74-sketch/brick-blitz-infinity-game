@@ -421,7 +421,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v40<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v41<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -560,7 +560,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v40). Canvas graphics + procedural
+   Single-file static build (BUILD v41). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
    Add to Home Screen tip): 10 new original tracks replace the
@@ -595,6 +595,12 @@
    a ResizeObserver refits it whenever the stage changes size for
    any reason, and a CSS cap keeps the canvas inside the stage so
    it can never cover the legend again. Gameplay untouched.
+   BUILD v41: Share My Score now carries the game link — the
+   message ends with "Play it here:" plus the permanent GitHub
+   Pages link, and the link also goes in as the share URL so it
+   shows as a tappable card in Messages/Messenger. The clipboard
+   fallback copies the same message, link included. A shared
+   score is now an invitation to play, not just a brag.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -604,7 +610,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v40';
+const BUILD_VERSION = 'v41';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -1327,20 +1333,26 @@ function refreshCommunity(){
   }
   refreshBugZones();
 }
-/* Share My Score: the native share sheet where the device offers
-   one, the clipboard everywhere else. No link is attached — inside
-   the app shell the page address isn't the shareable one, so the
-   score itself is the message. */
+/* Share My Score (v41): the native share sheet where the device
+   offers one, the clipboard everywhere else. The message carries
+   the permanent game link — "Play it here:" at the end of the
+   text, and the same link as the share URL so it lands as a
+   tappable card in Messages/Messenger — so whoever gets the
+   score can tap straight into the game and try to beat it.
+   (The page's own address inside the app shell still isn't the
+   shareable one; the GitHub Pages link below is.) */
+const GAME_LINK = 'https://jimflanagan74-sketch.github.io/brick-blitz-infinity-game/';
 let shareState='';
 async function shareScore(){
   if(!G||G.score<=0) return;
   const levelWord=G.mode==='rising'?'Wave':G.mode==='bossrush'?'Boss':'Level';
   const levelNum=G.mode==='rising'?G.wave:G.mode==='bossrush'?G.bossIdx+1:G.level;
   const text='I scored '+fmt(G.score)+' in Brick Blitz Infinity ('+modeById(G.mode).name+', '+
-    levelWord+' '+levelNum+', '+fmt(G.bricksBroken)+' bricks broken)! Can you beat it?';
+    levelWord+' '+levelNum+', '+fmt(G.bricksBroken)+' bricks broken)! Can you beat it? '+
+    'Play it here: '+GAME_LINK;
   try{
     if(navigator.share){
-      await navigator.share({title:'Brick Blitz Infinity',text:text});
+      await navigator.share({title:'Brick Blitz Infinity',text:text,url:GAME_LINK});
       shareState='Shared — nice one!';
       refreshShareZone();
       return;
