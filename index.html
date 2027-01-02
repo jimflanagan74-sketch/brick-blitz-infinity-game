@@ -73,7 +73,11 @@
   body.newyear #app:-webkit-full-screen{background:#0a0720}
   /* ---------- Stage ---------- */
   #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-  #game{touch-action:none;display:block;border-radius:14px;box-shadow:0 0 0 1px #232f63,0 18px 50px rgba(0,0,0,.65),0 0 42px rgba(64,90,255,.25)}
+  /* v40: safety cap — the canvas box may never exceed the stage, so a
+     stale-sized playfield can never paint over the legend above it or
+     the footer below, whatever changes height up top. Normally the
+     cap is not binding (fitCanvas sizes to stage minus 8px). */
+  #game{touch-action:none;display:block;max-width:calc(100% - 8px);max-height:calc(100% - 8px);border-radius:14px;box-shadow:0 0 0 1px #232f63,0 18px 50px rgba(0,0,0,.65),0 0 42px rgba(64,90,255,.25)}
   body.newyear #game{box-shadow:0 0 0 1px #8a6d1f,0 18px 50px rgba(0,0,0,.65),0 0 42px rgba(245,158,11,.28)}
   /* ---------- Footer ---------- */
   #footer{display:flex;align-items:center;gap:8px;padding:6px 10px 10px;min-height:48px}
@@ -417,7 +421,7 @@
       <div class="wrap">
         <h1 class="title">Brick Blitz<br>Infinity</h1>
         <div class="studio">East County Creative Studio</div>
-        <div class="buildstamp">BUILD v39<span id="buildSuffix"></span></div>
+        <div class="buildstamp">BUILD v40<span id="buildSuffix"></span></div>
         <div id="homeTip"></div>
         <div id="resumePanel">
           <div class="rk">RUN IN PROGRESS</div>
@@ -556,7 +560,7 @@
 "use strict";
 /* ================================================================
    Brick Blitz Infinity — East County Creative Studio
-   Single-file static build (BUILD v39). Canvas graphics + procedural
+   Single-file static build (BUILD v40). Canvas graphics + procedural
    Web Audio. Device-only scores; no shared leaderboard. January 1,
    2027 update (main-game BUILD v40 content, Phases 1-3 plus the
    Add to Home Screen tip): 10 new original tracks replace the
@@ -582,6 +586,15 @@
    bars even when playing in Safari, and it toggles back out. A
    refused request says so instead of failing silently. The v38
    tablet layout, gameplay, music and scoring untouched.
+   BUILD v40: Daily legend fix — starting a Daily run shows the
+   DAILY GOAL strip, which shrinks the stage, but the canvas was
+   only measured on load/resize, so it stayed too tall, centered
+   itself in the smaller stage, and painted over the legend line
+   under the strip (only its bottom sliver showed). The playfield
+   now re-measures the moment the strip appears or disappears,
+   a ResizeObserver refits it whenever the stage changes size for
+   any reason, and a CSS cap keeps the canvas inside the stage so
+   it can never cover the legend again. Gameplay untouched.
    ================================================================ */
 const W = 480;
 const H = (function(){
@@ -591,7 +604,7 @@ const H = (function(){
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const BUILD_VERSION = 'v39';
+const BUILD_VERSION = 'v40';
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp = (a,b,t)=>a+(b-a)*t;
 const TAU = Math.PI*2;
@@ -4044,6 +4057,7 @@ function updateHUD(){
   /* v30: Daily goal strip — progress toward clearing 3 levels, plus
      today's twist. After the goal is banked it reads DAILY COMPLETE. */
   const dg=$('dailyGoal');
+  const dgWasShown=dg.style.display!=='none';
   if(G.mode==='daily'){
     const tw=dailyTwist();
     dg.style.display='';
@@ -4058,6 +4072,12 @@ function updateHUD(){
   } else {
     dg.style.display='none';
   }
+  /* v40: the goal strip appearing/disappearing shrinks/grows the
+     stage (flex:1) — re-measure the playfield right then, or the
+     canvas keeps its old height, stays centered in the smaller
+     stage, and spills upward over the legend (the Daily-only
+     clipped-legend bug). */
+  if((G.mode==='daily')!==dgWasShown) fitCanvas();
 }
 function showOverlay(id){
   for(const o of ['menuOv','pauseOv','endOv']) $(o).classList.toggle('show',o===id);
@@ -4314,6 +4334,7 @@ function toMenu(){
   refreshMenu();
   $('scoreVal').textContent='0'; $('midVal').textContent='—'; $('hudLives').textContent='♥♥♥';
   $('dailyGoal').style.display='none';
+  fitCanvas(); /* v40: stage just grew back — refit (see updateHUD) */
 }
 
 /* ---------------- input ---------------- */
@@ -4471,17 +4492,31 @@ volSlider.addEventListener('input',()=>{
 });
 
 /* ---------------- sizing & main loop ---------------- */
+let lastFitKey='';
 function fitCanvas(){
   const stage=$('stage');
   const availW=stage.clientWidth-8, availH=stage.clientHeight-8;
+  if(availW<=0||availH<=0) return;
   const scale=Math.min(availW/W,availH/H);
   const cssW=Math.floor(W*scale), cssH=Math.floor(H*scale);
-  canvas.style.width=cssW+'px'; canvas.style.height=cssH+'px';
   const dpr=Math.min(2,window.devicePixelRatio||1);
+  /* v40: no-op when nothing changed, so the ResizeObserver below
+     (and repeat calls) never reset/clear the canvas needlessly. */
+  const key=cssW+'x'+cssH+'@'+dpr;
+  if(key===lastFitKey) return;
+  lastFitKey=key;
+  canvas.style.width=cssW+'px'; canvas.style.height=cssH+'px';
   canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 window.addEventListener('resize',fitCanvas);
+/* v40: refit whenever the stage itself changes size for ANY reason
+   — the Daily goal strip or fullscreen error line appearing, the
+   legend wrapping to two lines, rotation, browser bars showing or
+   hiding — not just on window resize. The stage is flex:1 in the
+   column, so resizing the canvas inside it cannot resize the stage
+   back; no observer loop. */
+if(window.ResizeObserver) new ResizeObserver(fitCanvas).observe($('stage'));
 let lastTs=0;
 function frame(ts){
   requestAnimationFrame(frame);
